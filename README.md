@@ -53,7 +53,7 @@ To keep knowledge continuous across interactions, with memory that scales and ca
 
 - Learn from the results of past interactions
 - Discover new kinds of connections
-- Improve the methods used to find and infer connections
+- Improve the methods used to process knowledge
 - Recheck knowledge produced by methods that have changed
 - Let go of lessons that no longer hold
 
