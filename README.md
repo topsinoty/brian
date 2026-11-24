@@ -21,7 +21,8 @@ To keep knowledge continuous across interactions, with memory that scales and ca
 - Understand what the data is, why it matters, and where it came from
 - Store it without losing its meaning, context, or source
 - Keep its history as it changes
-- Tell apart when something was true and when it was received, and why it was verified as true
+- Tell apart when something was true and when it was received 
+- Keep track of why something is considered true
 
 ### RETRIEVE
 
