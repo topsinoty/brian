@@ -48,6 +48,7 @@ To keep knowledge continuous across interactions, with memory that scales and ca
 - Check whether information and inferred connections still hold
 - Retire what is outdated or wrong, and keep its history
 - Recheck knowledge when what it depends on changes
+- Recheck knowledge without waiting for new information or requests
 
 ### RELEARN
 
@@ -56,14 +57,7 @@ To keep knowledge continuous across interactions, with memory that scales and ca
 - Improve the methods used to process knowledge
 - Recheck knowledge produced by methods that have changed
 - Let go of lessons that no longer hold
-
-## Behavior
-
-Brian works during interactions and between them. Knowledge can change even when no new information arrives.
-
-Information should be reviewed before it becomes lasting memory. Lasting memory can be reviewed again.
-
-Brian retires information instead of deleting it. Deleting is a human decision.
+- Learn from what is already known
 
 ## References
 
