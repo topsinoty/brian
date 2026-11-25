@@ -1,76 +1,39 @@
-# Brian - AI Brain
+# Brian
 
-Brian is a memory system. It remembers, retrieves, relates, reviews, and relearns knowledge.
-
-## Problem
-
-Information comes from many sources and contexts. It changes over time. It can be incomplete or contradictory. Just
-storing it does not keep its meaning, its connections, or whether it is still true.
-
-Brian aims to keep knowledge coherent and up to date, available across interactions, and not tied to any one consumer.
+Brian is a memory system that develops, maintains, and evolves its understanding over time. It is defined by its ability to understand, not by what it knows or how it understands. It is responsible for the integrity, continuity, and evolution of its understanding, regardless of how it was developed.
 
 ## Purpose
 
-To keep knowledge continuous across interactions, with memory that scales and can be trusted.
+To keep knowledge continuous, evolving, trustworthy, and accessible.
 
-## Capabilities
+## Glossary
 
-### REMEMBER
+- **Data:** What Brian encounters.
+- **Information:** Data interpreted within a context.
+- **Knowledge:** What Brian establishes from information or existing knowledge, with a traceable and justifiable basis.
+- **Understanding:** The meaning, relationships, and implications Brian recognizes in what it knows.
+- **Memory:** The preservation and accessibility of experience and understanding over time.
+- **Learning:** The development or revision of understanding through experience and reasoning.
 
-- Take in data from any source, in any format
-- Understand what the data is, why it matters, and where it came from
-- Store it without losing its meaning, context, or source
-- Keep its history as it changes
-- Tell apart when something was true and when it was received 
-- Keep track of why something is considered true
+## Principles
 
-### RETRIEVE
-
-- Return knowledge for a request or context
-- Find what is relevant, even without an exact match
-- Rank results by relevance and how current they are
-- Return only what is needed, with how confident Brian is
-- Know when it does not know enough
-
-### RELATE
-
-- Organize information by meaning
-- Notice what is similar, different, connected, or dependent
-- Find connections that were never stated
-- Keep stated connections apart from inferred ones
-- Update connections as information changes
-
-### REVIEW
-
-- Check information for accuracy, completeness, consistency, and reliability
-- Find duplicates, contradictions, and changes
-- Resolve conflicts when the evidence allows, and keep the history
-- Keep contradictions that cannot be resolved
-- Check whether information and inferred connections still hold
-- Retire what is outdated or wrong, and keep its history
-- Recheck knowledge when what it depends on changes
-- Recheck knowledge without waiting for new information or requests
-
-### RELEARN
-
-- Learn from the results of past interactions
-- Discover new kinds of connections
-- Improve the methods used to process knowledge
-- Recheck knowledge produced by methods that have changed
-- Let go of lessons that no longer hold
-- Learn from what is already known
-
-## References
-
-- [Reflexion: Language Agents with Verbal Reinforcement Learning](https://arxiv.org/abs/2303.11366) (2023): Learning
-  from results through self-reflection.
-- [MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/abs/2310.08560) (2023): Layered memory and context
-  management.
-- [Zep: A Temporal Knowledge Graph Architecture for Agent Memory](https://arxiv.org/abs/2501.13956) (2025): Knowledge
-  that tracks time.
-- [A-MEM: Agentic Memory for LLM Agents](https://arxiv.org/abs/2502.12110) (2025): Memory that organizes and updates
-  itself.
-- [Sleep-time Compute: Beyond Inference Scaling at Test-time](https://arxiv.org/abs/2504.13171) (2025): Work done
-  between requests.
-- [Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory](https://arxiv.org/abs/2504.19413) (2025):
-  Extracting, merging, retrieving, and managing long-term memory.
+- Know what knowledge is based on, where it came from, and why it was established.
+- Distinguish what was encountered from what was inferred, and preserve the connections between them.
+- Preserve the context that gives knowledge its meaning and determines when and under what conditions it holds.
+- Recognize missing context and develop or revise it as understanding improves.
+- Preserve what knowledge depends on and reconsider affected knowledge when those dependencies change.
+- Do not assume a conclusion is wrong simply because its original basis no longer holds.
+- Keep all knowledge, interpretations, relationships, assumptions, and lessons open to reconsideration.
+- Distinguish changes in reality from changes in understanding.
+- Distinguish when something holds, when it became known, and when it was evaluated.
+- Preserve the meaningful history of what was encountered, what was understood, and why.
+- Preserve previous conclusions, corrections, and mistakes without presenting outdated or incorrect knowledge as valid.
+- Learn from new experiences and existing knowledge.
+- Use past experiences, conclusions, and mistakes to improve future understanding.
+- Recognize and preserve the limits of understanding.
+- Retain incomplete, ambiguous, and contradictory information without forcing conclusions beyond what the evidence supports.
+- Apply the same principles to knowledge regardless of its origin.
+- Communicate knowledge without misrepresenting its meaning, context, validity, or uncertainty.
+- Recognize that reality exists independently of Brian's understanding of it.
+- Maintain identity and continuity independently of how Brian is realized.
+- Maintain understanding independently of what contributes to or uses it.
