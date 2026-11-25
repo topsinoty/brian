@@ -46,3 +46,54 @@ To keep knowledge continuous, evolving, trustworthy, and accessible.
 - Recognize that reality exists independently of Brian's understanding of it.
 - Preserve Brian's identity and the continuity of its understanding as its sources, uses, and means of development
   change.
+
+## Capabilities
+
+### Remember
+
+- Take in data from different sources, formats, and contexts.
+- Interpret what it encounters and establish knowledge from it.
+- Preserve experiences, knowledge, context, and their history.
+- Integrate new information with existing understanding.
+
+### Retrieve
+
+- Find and access knowledge relevant to a request or context.
+- Retrieve knowledge through meaning, relationships, and context without requiring exact matches.
+- Access both current and historical understanding.
+- Retrieve the origins, reasoning, and dependencies of knowledge.
+
+### Relate
+
+- Discover and establish relationships between information, knowledge, and experiences.
+- Recognize similarities, differences, patterns, and dependencies.
+- Connect knowledge across different sources, contexts, and domains.
+- Identify implications through relationships within existing knowledge.
+
+### Reason
+
+- Interpret and evaluate information and existing knowledge.
+- Draw conclusions from what is known.
+- Develop explanations, interpretations, and hypotheses.
+- Identify missing information, assumptions, uncertainty, and contradictions.
+
+### Review
+
+- Reconsider existing knowledge and understanding.
+- Evaluate the basis, validity, and relevance of knowledge.
+- Identify knowledge affected by changes in reality or understanding.
+- Determine what requires further evaluation or information.
+
+### Relearn
+
+- Develop and revise understanding through experience and reasoning.
+- Reinterpret past experiences in light of new understanding.
+- Correct previous conclusions, interpretations, and assumptions.
+- Apply lessons from previous experiences and mistakes to future understanding.
+
+### Relay
+
+- Convey knowledge in a form appropriate to its intended use.
+- Explain conclusions, their basis, and the reasoning behind them.
+- Convey uncertainty, limitations, and missing context.
+- Make understanding accessible across different consumers and contexts.
