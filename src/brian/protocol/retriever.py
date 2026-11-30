@@ -1,19 +1,20 @@
-"""Protocol for finding information in a store."""
+"""Protocol for retrieving information from memory."""
 
 from typing import Protocol
 
 
-class Retriever[Query](Protocol):
-    """Use a query to find relevant information.
+class Retriever[DataRepr, Information](Protocol):
+    """Find information relevant to a retrieval request.
 
-    ``Query`` is the type of request accepted by the retrieval process.
+    ``DataRepr`` is the type of request; ``Information`` is the type returned.
+    They may differ.
     """
 
-    def retrieve(self, query: Query) -> None:
+    def retrieve(self, query: DataRepr) -> Information:
         """
-        Find information relevant to a query.
+        Return information relevant to the request.
 
-        :param query: The request used to guide retrieval.
-        :return: None.
+        :param query: Request used to guide retrieval.
+        :return: Retrieved information.
         """
         ...
