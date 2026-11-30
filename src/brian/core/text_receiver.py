@@ -6,7 +6,7 @@ from protocol.rememberer import Rememberer
 
 @dataclass(frozen=True)
 class TextReceiver(Receiver[str]):
-    rememberer: Rememberer
+    rememberer: Rememberer[str]
 
     def receive(self, *data):
         for info in data:
