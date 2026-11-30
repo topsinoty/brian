@@ -10,7 +10,7 @@ class Receiver:
 
     def receive(self, *data):
         for d in data:
-            self.rememberer.receive(d)
+            self.rememberer.remember(d)
 
 
 class Rememberer:
@@ -18,7 +18,7 @@ class Rememberer:
         self.storage = s
         self.reviewer = r
 
-    def receive(self, data):
+    def remember(self, data):
         if self.reviewer.review(data):
             self.storage.store(data)
 
@@ -66,7 +66,7 @@ class Storage:
         self.storage.append(data)
 
     def read(self):
-        return self.storage
+        return tuple(self.storage)
 
 
 # func relateData() {
