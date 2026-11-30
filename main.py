@@ -1,6 +1,7 @@
 """
- get data -> save data -> retrieve data
+ get data -> store data -> retrieve data -> review data
 """
+from typing import Callable
 
 
 class Receiver:
@@ -8,27 +9,29 @@ class Receiver:
         self.rememberer = r
 
     def receive(self, *data):
-        for data in data:
-            self.rememberer.receive(data)
+        for d in data:
+            self.rememberer.receive(d)
 
 
 class Rememberer:
-    def __init__(self, s: "Storage"):
+    def __init__(self, s: "Storage", r: "Reviewer"):
         self.storage = s
+        self.reviewer = r
 
     def receive(self, data):
-        self.storage.store(data)
+        if self.reviewer.review(data):
+            self.storage.store(data)
 
 
 class Retriever:
     def __init__(self, s: "Storage", r: "Relayer"):
         self.storage = s
-        self.relayer = r
+        self.error_relayer = r
 
     def retrieve(self, query):
         for data in self.storage.read():
             if query in data:
-                self.relayer.relay(data)
+                self.error_relayer.relay(data)
 
 
 class Relayer:
@@ -37,6 +40,22 @@ class Relayer:
 
     def relay(self, data):
         self.output(data)
+
+
+Policy = Callable[[str], bool]
+
+
+class Reviewer:
+    def __init__(self, policies: dict[str, Policy], r: Relayer):
+        self.policies = policies
+        self.relayer = r
+
+    def review(self, data: str):
+        for policy, fn in self.policies.items():
+            if not fn(data):
+                self.relayer.relay(f"Policy: {policy} failed")
+                return False
+        return True
 
 
 class Storage:
@@ -66,13 +85,23 @@ class Storage:
 #
 # }
 
+def no_duplicate(s: Storage):
+    return lambda data: data not in s.read()
+
 
 if __name__ == '__main__':
     storage = Storage()
-    relay = Relayer(print)
-    rememberer = Rememberer(storage)
+    relayer = Relayer(print)
+
+
+    reviewer = Reviewer({
+        "no-duplicates": no_duplicate(storage),
+        "not-blank": lambda data: data.strip() != "",
+    }, relayer)
+
+    rememberer = Rememberer(storage, reviewer)
     receiver = Receiver(rememberer)
-    retriever = Retriever(storage, relay)
+    retriever = Retriever(storage, relayer)
 
     receiver.receive("Hello, world")
     receiver.receive("Hello, world", "Hello, Brian")
