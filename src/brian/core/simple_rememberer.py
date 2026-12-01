@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from protocol.rememberer import Rememberer
-from protocol.storage import Store
+from protocol.store import Store
 
 
 @dataclass(frozen=True)

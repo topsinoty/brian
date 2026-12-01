@@ -1,11 +1,11 @@
-from core.console_relayer import ConsoleRelayer
-from core.mem_store import MemoryStore
+from external.console_relayer import ConsoleRelayer
+from external.memory_store import MemoryStore
 from core.policy_reviewer import PolicyReviewer
 from core.simple_rememberer import SimpleRememberer
 from core.simple_interpreter import SimpleInterpreter
 from core.simple_retriever import SimpleRetriever
-from core.str_receiver import StringReceiver
-from protocol.storage import Store
+from core.string_receiver import StringReceiver
+from protocol.store import Store
 
 
 def no_dupes(storage: Store):
