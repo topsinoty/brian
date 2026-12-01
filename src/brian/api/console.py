@@ -30,7 +30,15 @@ def main():
     entities = FileStore(path, JsonEntityCodec())
     relationships = FileStore(path, JsonRelationshipCodec())
 
-    pi = CommandClient(('pi', '-p'))
+    pi = CommandClient(
+        (
+            "pi", "-p",
+            "--no-tools", "--no-extensions", "--no-mcp", "--no-skills", "--no-prompt-templates",
+            "--no-context-files", "--no-themes", "--no-session", "--offline",
+            "--thinking", "off",
+            "--system-prompt", "You are part of a memory system. Answer every request with one JSON object only.",
+        )
+    )
     interpreter = JsonClient(pi, JsonTextCodec(), JsonMeaningCodec())
     reasoner = JsonClient(pi, JsonPremisesCodec(), JsonConclusionsCodec())
     relater = JsonClient(pi, JsonTextCodec(), JsonRelationsCodec())

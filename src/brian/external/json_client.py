@@ -6,6 +6,10 @@ from brian.protocol.client import Client
 from brian.protocol.codec import Codec
 
 
+def compact(value: dict) -> str:
+    return json.dumps(value, separators=(",", ":"), ensure_ascii=False)
+
+
 @dataclass(frozen=True)
 class JsonClient[Data, Answer](Client[Request[Data], Answer]):
     client: Client[str, str]
@@ -17,18 +21,16 @@ class JsonClient[Data, Answer](Client[Request[Data], Answer]):
         return self.client.name
 
     def ask(self, request: Request[Data]) -> Answer:
-        answer_encoding = json.dumps(self.answer_codec.encoding)
-        data_encoding = json.dumps(self.data_codec.encoding)
-        data = json.dumps(self.data_codec.encode(request.data))
+        answer_encoding = compact(self.answer_codec.encoding)
+        data_encoding = compact(self.data_codec.encoding)
+        data = compact(self.data_codec.encode(request.data))
 
         prompt = (
-            f"{request.task}\n\n"
-            "Reply with a JSON object only, with no code fences and no other text, "
-            f"matching this JSON Schema:\n{answer_encoding}\n\n"
-            "The data is packaged as JSON matching the JSON Schema below. "
-            "The packaging is not part of the data.\n"
-            f"{data_encoding}\n\n"
-            f"Data:\n{data}"
+            f"{request.task}\n"
+            "Reply with only a JSON object matching the answer schema, with no code fences.\n"
+            f"Answer schema: {answer_encoding}\n"
+            f"Data schema, which is packaging and not part of the data: {data_encoding}\n"
+            f"Data: {data}"
         )
         reply = self.client.ask(prompt)
 
