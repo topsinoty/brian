@@ -6,10 +6,12 @@ from brian.external.file_store import FileStore
 from brian.external.json_client import JsonClient
 from brian.external.policy_reviewer import PolicyReviewer
 from brian.external.codec.json.conclusions import JsonConclusionsCodec
+from brian.external.codec.json.cues import JsonCuesCodec
 from brian.external.codec.json.entity import JsonEntityCodec
 from brian.external.codec.json.experience import JsonExperienceCodec
 from brian.external.codec.json.information import JsonInformationCodec
 from brian.external.codec.json.knowledge import JsonKnowledgeCodec
+from brian.external.codec.json.lookup import JsonLookupCodec
 from brian.external.codec.json.meaning import JsonMeaningCodec
 from brian.external.codec.json.premises import JsonPremisesCodec
 from brian.external.codec.json.relations import JsonRelationsCodec
@@ -32,6 +34,7 @@ def main():
     interpreter = JsonClient(pi, JsonTextCodec(), JsonMeaningCodec())
     reasoner = JsonClient(pi, JsonPremisesCodec(), JsonConclusionsCodec())
     relater = JsonClient(pi, JsonTextCodec(), JsonRelationsCodec())
+    matcher = JsonClient(pi, JsonLookupCodec(), JsonCuesCodec())
 
     reviewer = PolicyReviewer[str]()
 
@@ -46,16 +49,26 @@ def main():
         interpreter=interpreter,
         reasoner=reasoner,
         relater=relater,
+        matcher=matcher,
     )
 
-    engine.receive(
-        "John lives in Tallinn",
-        "Tallinn is the capital of Estonia",
-        "John moved from Tallinn to Helsinki",
-        "John moved from Tallinn to Helsinki",
-    )
+    print("Tell Brian something, or ask with a question mark. An empty line ends.")
 
-    relayer.relay(engine.retrieve("Where does John live?"))
+    try:
+        while True:
+            line = input("> ").strip()
+
+            if not line:
+                break
+
+            if line.endswith("?"):
+                print("recalling...")
+                relayer.relay(engine.retrieve(line))
+            else:
+                print("remembering...")
+                engine.receive(line)
+    except (EOFError, KeyboardInterrupt):
+        print()
 
 
 if __name__ == '__main__':
