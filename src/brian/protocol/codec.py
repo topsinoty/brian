@@ -3,11 +3,10 @@
 from typing import Protocol
 
 
-class Codec[Record, Encoded](Protocol):
+class Codec[Record](Protocol):
     """Convert records into a form that can be kept, and back.
 
-    ``Record`` is the record converted; ``Encoded`` is the form it is
-    kept in.
+    ``Record`` is the record converted. The kept form is a plain dict.
     """
 
     @property
@@ -21,15 +20,15 @@ class Codec[Record, Encoded](Protocol):
         ...
 
     @property
-    def encoding(self) -> Encoded:
+    def encoding(self) -> dict:
         """
         Describe the kept form, so others know what to provide.
 
-        :return: A description of the kept form, in that form.
+        :return: A description of the kept form.
         """
         ...
 
-    def encode(self, record: Record) -> Encoded:
+    def encode(self, record: Record) -> dict:
         """
         Convert a record into its kept form.
 
@@ -38,7 +37,7 @@ class Codec[Record, Encoded](Protocol):
         """
         ...
 
-    def decode(self, encoded: Encoded) -> Record:
+    def decode(self, encoded: dict) -> Record:
         """
         Convert a kept form back into a record.
 

@@ -10,7 +10,7 @@ from brian.protocol.store import Store
 @dataclass(frozen=True)
 class FileStore[Item: Record](Store[Item]):
     path: Path
-    codec: Codec[Item, dict]
+    codec: Codec[Item]
 
     def save(self, record: Item) -> None:
         row = {

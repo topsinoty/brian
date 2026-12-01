@@ -1,13 +1,14 @@
 from dataclasses import dataclass
 
+from brian.external.codec.json.meaning import JsonMeaningCodec
 from brian.model.information import Information
 from brian.protocol.codec import Codec
 
 
 @dataclass(frozen=True)
-class JsonInformationCodec[Interpretation](Codec[Information[Interpretation], dict]):
-    interpretation_codec: Codec[Interpretation, dict]
+class JsonInformationCodec(Codec[Information]):
     name = "information"
+    meaning_codec = JsonMeaningCodec()
 
     @property
     def encoding(self) -> dict:
@@ -20,24 +21,24 @@ class JsonInformationCodec[Interpretation](Codec[Information[Interpretation], di
                     "items": {"type": "string"},
                     "description": "ids of the experiences it was interpreted from",
                 },
-                "interpretation": self.interpretation_codec.encoding,
+                "interpretation": self.meaning_codec.encoding,
                 "interpreter": {"type": "string"},
             },
             "required": ["id", "basis", "interpretation", "interpreter"],
         }
 
-    def encode(self, record: Information[Interpretation]) -> dict:
+    def encode(self, record: Information) -> dict:
         return {
             "id": record.id,
             "basis": list(record.basis),
-            "interpretation": self.interpretation_codec.encode(record.interpretation),
+            "interpretation": self.meaning_codec.encode(record.interpretation),
             "interpreter": record.interpreter,
         }
 
-    def decode(self, encoded: dict) -> Information[Interpretation]:
+    def decode(self, encoded: dict) -> Information:
         return Information(
             id=encoded["id"],
             basis=tuple(encoded["basis"]),
-            interpretation=self.interpretation_codec.decode(encoded["interpretation"]),
+            interpretation=self.meaning_codec.decode(encoded["interpretation"]),
             interpreter=encoded["interpreter"],
         )

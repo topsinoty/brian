@@ -3,13 +3,11 @@
 from typing import NamedTuple
 
 
-class Request[Data, Encoding](NamedTuple):
-    """A task, the encoding the answer must take, and the data to work on.
+class Request[Data](NamedTuple):
+    """A task and the data to work on.
 
-    ``Data`` is what the client works on; ``Encoding`` describes the answer
-    Brian needs back.
+    ``Data`` is what the client works on.
     """
 
     task: str
-    encoding: Encoding
     data: Data

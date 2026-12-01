@@ -5,7 +5,7 @@ from brian.protocol.codec import Codec
 
 
 @dataclass(frozen=True)
-class JsonExperienceCodec(Codec[Experience, dict]):
+class JsonExperienceCodec(Codec[Experience]):
     name = "experience"
     encoding = {
         "type": "object",

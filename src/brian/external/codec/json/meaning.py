@@ -5,13 +5,13 @@ from brian.protocol.codec import Codec
 
 
 @dataclass(frozen=True)
-class JsonMeaningCodec(Codec[Meaning, dict]):
+class JsonMeaningCodec(Codec[Meaning]):
     name = "meaning"
     encoding = {
         "type": "object",
         "properties": {
             "statement": {"type": "string", "description": "what the data states, in one plain sentence"},
-            "context": {"type": "string", "description": "the context the data is read in"},
+            "context": {"type": "string", "description": "the situation or purpose the data is read in, not its format or packaging"},
             "gaps": {
                 "type": "array",
                 "items": {"type": "string"},

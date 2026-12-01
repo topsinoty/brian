@@ -8,6 +8,10 @@ from brian.protocol.client import Client
 class CommandClient(Client[str, str]):
     command: tuple[str, ...]
 
+    @property
+    def name(self) -> str:
+        return self.command[0]
+
     def ask(self, request: str) -> str:
         return (
             subprocess.run(
