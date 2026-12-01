@@ -1,6 +1,7 @@
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
+from threading import Lock
 
 from brian.protocol.codec import Codec
 from brian.protocol.record import Record
@@ -12,6 +13,7 @@ class FileStore[Item: Record](Store[Item]):
     path: Path
     codec: Codec[Item]
     _records: dict[str, Item] = field(default_factory=dict, init=False, repr=False)
+    _lock: Lock = field(default_factory=Lock, init=False, repr=False)
 
     def __post_init__(self) -> None:
         for row in self._read():
@@ -24,13 +26,15 @@ class FileStore[Item: Record](Store[Item]):
             "record": self.codec.encode(record)
         }
 
-        with self.path.open("a") as file:
-            file.write(json.dumps(row) + "\n")
+        with self._lock:
+            with self.path.open("a") as file:
+                file.write(json.dumps(row) + "\n")
 
-        self._records[record.id] = record
+            self._records[record.id] = record
 
     def fetch(self) -> dict[str, Item]:
-        return dict(self._records)
+        with self._lock:
+            return dict(self._records)
 
     def _read(self) -> list[dict]:
         if not self.path.exists():
