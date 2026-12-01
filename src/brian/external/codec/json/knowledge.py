@@ -19,8 +19,13 @@ class JsonKnowledgeCodec(Codec[Knowledge]):
             },
             "reasoning": {"type": "string", "description": "why it was derived"},
             "reasoner": {"type": "string"},
+            "supersedes": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "ids of the information and knowledge it shows no longer hold",
+            },
         },
-        "required": ["id", "statement", "basis", "reasoning", "reasoner"],
+        "required": ["id", "statement", "basis", "reasoning", "reasoner", "supersedes"],
     }
 
     def encode(self, record: Knowledge) -> dict:
@@ -30,6 +35,7 @@ class JsonKnowledgeCodec(Codec[Knowledge]):
             "basis": list(record.basis),
             "reasoning": record.reasoning,
             "reasoner": record.reasoner,
+            "supersedes": list(record.supersedes),
         }
 
     def decode(self, encoded: dict) -> Knowledge:
@@ -39,4 +45,5 @@ class JsonKnowledgeCodec(Codec[Knowledge]):
             basis=tuple(encoded["basis"]),
             reasoning=encoded["reasoning"],
             reasoner=encoded["reasoner"],
+            supersedes=tuple(encoded.get("supersedes", [])),
         )

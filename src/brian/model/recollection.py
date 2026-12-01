@@ -14,10 +14,13 @@ class Recollection(NamedTuple):
     ``entities`` are the entities the request names and those directly
     related to them; ``relationships`` connect them. ``information`` and
     ``knowledge`` are what those entities and relationships rest on, each
-    with its own basis.
+    with its own basis. ``outdated`` are the ids of the recalled records
+    that no longer hold: superseded information and knowledge, and
+    relationships that rest only on them.
     """
 
     entities: tuple[Entity, ...]
     relationships: tuple[Relationship, ...]
     information: tuple[Information, ...]
     knowledge: tuple[Knowledge, ...]
+    outdated: tuple[str, ...]

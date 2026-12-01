@@ -22,8 +22,14 @@ class JsonConclusionsCodec(Codec[tuple[Conclusion, ...]]):
                             "description": "ids of the information and knowledge it rests on",
                         },
                         "reasoning": {"type": "string", "description": "why it is concluded"},
+                        "supersedes": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "description": "ids of the given information and knowledge it shows no longer hold; "
+                                           "empty if none",
+                        },
                     },
-                    "required": ["statement", "basis", "reasoning"],
+                    "required": ["statement", "basis", "reasoning", "supersedes"],
                 },
                 "description": "what is concluded; empty if nothing is",
             },
@@ -39,6 +45,7 @@ class JsonConclusionsCodec(Codec[tuple[Conclusion, ...]]):
                 "statement": conclusion.statement,
                 "basis": list(conclusion.basis),
                 "reasoning": conclusion.reasoning,
+                "supersedes": list(conclusion.supersedes),
             })
 
         return {"conclusions": conclusions}
@@ -52,6 +59,7 @@ class JsonConclusionsCodec(Codec[tuple[Conclusion, ...]]):
                     statement=conclusion["statement"],
                     basis=tuple(conclusion["basis"]),
                     reasoning=conclusion["reasoning"],
+                    supersedes=tuple(conclusion["supersedes"]),
                 )
             )
 
