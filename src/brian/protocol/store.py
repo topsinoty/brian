@@ -1,44 +1,30 @@
-"""Protocol for storing and retrieving experiences and information."""
+"""Protocol for keeping records."""
 
 from typing import Protocol
 
-from brian.model.experience import Experience
-from brian.model.information import Information
+from brian.protocol.record import Record
 
 
-class Store(Protocol):
-    """Store and return experiences and information in a chosen form."""
+class Store[Item: Record](Protocol):
+    """Keep records and return them in a chosen form.
 
-    def store_experience(self, experience: Experience) -> None:
+    ``Item`` is the type of record kept. The store does not interpret
+    records; it only keeps the latest record for each id.
+    """
+
+    def save(self, record: Item) -> None:
         """
-        Preserve an experience for later access.
+        Keep a record, replacing any record kept with the same id.
 
-        :param experience: Experience to preserve.
+        :param record: Record to keep.
         :return: None.
         """
         ...
 
-    def fetch_experiences(self) -> tuple[Experience, ...]:
+    def fetch(self) -> dict[str, Item]:
         """
-        Return experiences available from the store.
+        Return the records available from the store.
 
-        :return: The available experiences as a tuple.
-        """
-        ...
-
-    def store_information(self, information: Information) -> None:
-        """
-        Preserve information for later access.
-
-        :param information: Information to preserve.
-        :return: None.
-        """
-        ...
-
-    def fetch_information(self) -> tuple[Information, ...]:
-        """
-        Return information available from the store.
-
-        :return: The available information as a tuple.
+        :return: The latest record for each id.
         """
         ...
