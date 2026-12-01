@@ -1,14 +1,14 @@
-"""What Brian encounters."""
+"""An experience is an event in which Brian encounters data."""
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
 class Experience[Data](BaseModel):
-    """Data as it was encountered, before any interpretation.
+    """
+    An experience is an event in which Brian encounters data.
 
-    ``Data`` is what was encountered. The experience also keeps where the
-    data came from and when it was encountered. ``id`` lets information
-    refer back to the experience it was interpreted from.
+    It keeps the data exactly as it came in, where it came from, and when
+    it was encountered. ``Data`` is the type of the data.
     """
 
     model_config = ConfigDict(frozen=True)

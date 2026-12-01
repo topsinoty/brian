@@ -1,4 +1,4 @@
-"""Protocol for validating incoming data and reviewing information."""
+"""A reviewer is a role that gives verdicts on whether data is interpreted and whether information is relayed."""
 
 from typing import Protocol
 
@@ -6,9 +6,11 @@ from brian.model.information import Information
 
 
 class Reviewer[Data](Protocol):
-    """Check data before remembering and review information before relaying.
+    """
+    A reviewer is a role that gives verdicts on whether data is
+    interpreted and whether information is relayed.
 
-    ``Data`` is the input to validation.
+    ``Data`` is the type of data checked.
     """
 
     def validate(self, data: Data) -> bool:

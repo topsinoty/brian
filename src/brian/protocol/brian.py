@@ -1,4 +1,4 @@
-"""Protocol for interacting with Brian as a memory system."""
+"""A Brian is a memory system that receives data and retrieves what is relevant to a query."""
 
 from typing import Protocol
 
@@ -6,10 +6,12 @@ from brian.model.recollection import Recollection
 
 
 class Brian[Data, Query](Protocol):
-    """Receive data and recall what is relevant from memory.
+    """
+    A Brian is a memory system that receives data and retrieves what is
+    relevant to a query.
 
-    ``Data`` is the type of input to receive. ``Query`` is the type used
-    to express a retrieval request. These types may differ.
+    ``Data`` is the type of data received. ``Query`` is the type of query;
+    it may differ from ``Data``.
     """
 
     def receive(self, *data: Data) -> None:

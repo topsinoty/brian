@@ -1,15 +1,17 @@
-"""What Brian asks when exact matching is not enough."""
+"""A lookup is a question paired with the names of the entities Brian knows."""
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
 class Lookup(BaseModel):
-    """A request, and the names of the entities Brian knows.
+    """
+    A lookup is a question paired with the names of the entities Brian
+    knows.
 
-    A client is asked which of ``names`` the ``query`` is about.
+    A client says which of ``names`` the ``query`` refers to.
     """
 
     model_config = ConfigDict(frozen=True)
 
-    query: str = Field(description="the request")
-    names: tuple[str, ...] = Field(description="names of the entities known")
+    query: str = Field(description="the question")
+    names: tuple[str, ...] = Field(description="names of the entities Brian knows")

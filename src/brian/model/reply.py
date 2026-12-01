@@ -1,10 +1,10 @@
-"""An agent's answer to a request Brian asked."""
+"""A reply is an agent's answer to a request Brian asked in a conversation."""
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
 class Reply(BaseModel):
-    """The answer, and the conversation it belongs to."""
+    """A reply is an agent's answer to a request Brian asked in a conversation."""
 
     model_config = ConfigDict(frozen=True)
 

@@ -1,4 +1,4 @@
-"""What a matcher answers."""
+"""Cues are the set of cues a matcher finds in one question."""
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -6,8 +6,8 @@ from brian.model.cue import Cue
 
 
 class Cues(BaseModel):
-    """The known entities a request is about."""
+    """Cues are the set of cues a matcher finds in one question."""
 
     model_config = ConfigDict(frozen=True)
 
-    cues: tuple[Cue, ...] = Field(description="the known entities the request is about; empty if none")
+    cues: tuple[Cue, ...] = Field(description="the known entities the question is about; empty if none")

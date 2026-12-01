@@ -1,16 +1,17 @@
-"""Words that bring an entity to mind."""
+"""A cue is a reference in a question to a known entity."""
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
 class Cue(BaseModel):
-    """An entity a request is about, and the words in it that point there.
+    """
+    A cue is a reference in a question to a known entity.
 
-    ``name`` is the entity's name; ``words`` are the words of the request
+    ``name`` is the entity's name. ``words`` are the words of the question
     that refer to it.
     """
 
     model_config = ConfigDict(frozen=True)
 
-    name: str = Field(description="a known entity name the request is about")
-    words: tuple[str, ...] = Field(description="the words of the request that refer to it")
+    name: str = Field(description="the name of a known entity the question is about")
+    words: tuple[str, ...] = Field(description="the words in the question that point to it")

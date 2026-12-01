@@ -1,4 +1,4 @@
-"""Protocol for conveying what was recalled to a recipient."""
+"""A relayer is a role that conveys a recollection to its recipient through a channel."""
 
 from typing import Protocol
 
@@ -6,7 +6,10 @@ from brian.model.recollection import Recollection
 
 
 class Relayer(Protocol):
-    """Convey a recollection through a chosen channel."""
+    """
+    A relayer is a role that conveys a recollection to its recipient
+    through a channel.
+    """
 
     def relay(self, recollection: Recollection) -> None:
         """

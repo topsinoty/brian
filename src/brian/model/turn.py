@@ -1,13 +1,16 @@
-"""A step of a conversation with the agent that does Brian's thinking."""
+"""A turn is one step of a conversation between Brian and the agent that does its thinking."""
 
 from pydantic import BaseModel, ConfigDict
 
 
 class Turn(BaseModel):
-    """What Brian shows the agent next.
+    """
+    A turn is one step of a conversation between Brian and the agent that
+    does its thinking.
 
-    ``conversation`` identifies the conversation. ``text`` is a request
-    for the agent to answer, or the result once ``finished`` is True.
+    ``text`` is a request for the agent while ``finished`` is False, and
+    the final result once it is True. ``conversation`` identifies the
+    conversation.
     """
 
     model_config = ConfigDict(frozen=True)

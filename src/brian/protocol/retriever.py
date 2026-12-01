@@ -1,4 +1,4 @@
-"""Protocol for retrieving what is relevant from memory."""
+"""A retriever is a role that recalls what is relevant to a query."""
 
 from typing import Protocol
 
@@ -6,9 +6,10 @@ from brian.model.recollection import Recollection
 
 
 class Retriever[Query](Protocol):
-    """Recall what is relevant to a retrieval request.
+    """
+    A retriever is a role that recalls what is relevant to a query.
 
-    ``Query`` is the type of request.
+    ``Query`` is the type of query.
     """
 
     def retrieve(self, query: Query) -> Recollection:

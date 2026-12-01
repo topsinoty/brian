@@ -1,12 +1,14 @@
-"""Protocol for converting records to and from another form."""
+"""A codec is a converter between a record and the plain dict it is kept as."""
 
 from typing import Protocol
 
 
 class Codec[Record](Protocol):
-    """Convert records into a form that can be kept, and back.
+    """
+    A codec is a converter between a record and the plain dict it is kept
+    as.
 
-    ``Record`` is the record converted. The kept form is a plain dict.
+    ``Record`` is the type of record converted.
     """
 
     @property

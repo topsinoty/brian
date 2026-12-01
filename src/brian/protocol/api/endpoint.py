@@ -1,10 +1,11 @@
-"""Protocol for an operation an API offers."""
+"""An endpoint is an operation an API offers to its callers."""
 
 from typing import Protocol
 
 
 class Endpoint[Request, Response](Protocol):
-    """Handle one kind of request an API offers.
+    """
+    An endpoint is an operation an API offers to its callers.
 
     ``Request`` is the type the caller sends; ``Response`` is the type
     returned to the caller.

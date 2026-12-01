@@ -1,4 +1,4 @@
-"""What a relater answers."""
+"""Relations are the set of relations a relater states for one statement."""
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -6,7 +6,7 @@ from brian.model.relation import Relation
 
 
 class Relations(BaseModel):
-    """The relationships a statement states."""
+    """Relations are the set of relations a relater states for one statement."""
 
     model_config = ConfigDict(frozen=True)
 

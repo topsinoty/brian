@@ -1,12 +1,14 @@
-"""What Brian asks of a client."""
+"""A request is a task Brian gives a client, together with the data to work on."""
 
 from pydantic import BaseModel, ConfigDict
 
 
 class Request[Data](BaseModel):
-    """A task and the data to work on.
+    """
+    A request is a task Brian gives a client, together with the data to
+    work on.
 
-    ``Data`` is what the client works on.
+    ``Data`` is the type of the data.
     """
 
     model_config = ConfigDict(frozen=True)

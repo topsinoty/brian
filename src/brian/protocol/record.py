@@ -1,10 +1,11 @@
-"""Protocol for what Brian keeps."""
+"""A record is an item Brian keeps, identified by its id."""
 
 from typing import Protocol, Self
 
 
 class Record(Protocol):
-    """Something Brian keeps, counted by its identity.
+    """
+    A record is an item Brian keeps, identified by its id.
 
     Two records with the same ``id`` are the same record; the later one
     replaces the earlier.
@@ -21,10 +22,11 @@ class Record(Protocol):
 
 
 class Derived(Record, Protocol):
-    """A record derived from other records.
+    """
+    A derived record is a record that is derived from other records.
 
-    ``basis`` are the ids of the records it was derived from, so it can be
-    traced to what it came from.
+    ``basis`` lists the ids of those records, so it can be traced back to
+    them.
     """
 
     @property

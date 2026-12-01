@@ -1,12 +1,13 @@
-"""Protocol for accepting data from a source."""
+"""A receiver is a role that accepts data into the memory workflow."""
 
 from typing import Protocol
 
 
 class Receiver[Data](Protocol):
-    """Accept data and pass it into the memory workflow.
+    """
+    A receiver is a role that accepts data into the memory workflow.
 
-    ``Data`` is the type of item supplied by the source
+    ``Data`` is the type of data accepted.
     """
 
     def receive(self, *data: Data) -> None:

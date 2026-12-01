@@ -11,12 +11,12 @@ To keep Brian responsible for its understanding, regardless of who or what does 
 ## Glossary
 
 - **Core:** The part of Brian that is responsible for what its understanding becomes.
-- **Client:** Anything outside the core that Brian asks something of: to interpret, to reason, to judge, to keep, to
-  return, or to convey.
-- **Request:** What Brian asks of a client: a task, and what to work on.
-- **Answer:** What a client returns in response to a request.
-- **Record:** Anything Brian keeps, identified so that the same thing is always the same record.
-- **Basis:** What a record was derived from.
+- **Client:** A role played by a model, a tool, a store, or a person outside the core that Brian asks to interpret,
+  reason, judge, keep, return, or convey.
+- **Request:** A task Brian gives a client, together with the data to work on.
+- **Answer:** The result a client returns for a request.
+- **Record:** An item Brian keeps, identified so that the same thing always leads to the same record.
+- **Basis:** The set of records a record was derived from.
 - **Verdict:** A judgement on whether something may proceed.
 
 ## Principles

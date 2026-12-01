@@ -1,4 +1,4 @@
-"""Protocol for keeping records."""
+"""A store is a role that keeps records and returns the latest record for each id."""
 
 from typing import Protocol
 
@@ -6,10 +6,12 @@ from brian.protocol.record import Record
 
 
 class Store[Item: Record](Protocol):
-    """Keep records and return them in a chosen form.
+    """
+    A store is a role that keeps records and returns the latest record for
+    each id.
 
-    ``Item`` is the type of record kept. The store does not interpret
-    records; it only keeps the latest record for each id.
+    ``Item`` is the type of record kept. A store does not interpret
+    records.
     """
 
     def save(self, record: Item) -> None:

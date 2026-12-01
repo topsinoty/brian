@@ -1,4 +1,4 @@
-"""What every record derived from other records has in common."""
+"""A derived record is a record that is derived from other records."""
 
 from typing import Self
 
@@ -6,9 +6,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class DerivedRecord(BaseModel):
-    """A record that can be traced to what it was derived from.
+    """
+    A derived record is a record that is derived from other records.
 
-    ``basis`` are the ids of the records it was derived from.
+    ``basis`` lists the ids of those records, so it can be traced back to
+    them.
     """
 
     model_config = ConfigDict(frozen=True)
@@ -18,7 +20,7 @@ class DerivedRecord(BaseModel):
 
     def rebased(self, basis: tuple[str, ...]) -> Self:
         """
-        Copy the record with another basis.
+        Copy the record with a different basis.
 
         :param basis: The ids of the records it was derived from.
         :return: The copied record.

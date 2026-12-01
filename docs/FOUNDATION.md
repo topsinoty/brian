@@ -10,16 +10,17 @@ To keep knowledge continuous, evolving, trustworthy, and accessible.
 
 ## Glossary
 
-- **Data:** What Brian encounters.
+- **Data:** Content that Brian encounters, before it is interpreted.
 - **Information:** Data interpreted within a context.
-- **Knowledge:** What Brian establishes from information or existing knowledge, with a traceable basis and reasoning
-  that remain open to evaluation.
-- **Understanding:** The recognition of meaning, context, relationships, and implications.
-- **Experience:** What Brian encounters, does, and observes as a result.
-- **Reasoning:** The process of interpreting, evaluating, relating, and drawing conclusions from information and
+- **Knowledge:** A statement that Brian establishes from information or existing knowledge, with a traceable basis and
+  reasoning that remain open to evaluation.
+- **Understanding:** A state in which Brian recognizes the meaning, context, relationships, and implications of what it
+  knows.
+- **Experience:** An event in which Brian encounters something, acts, or observes the result of acting.
+- **Reasoning:** A process of interpreting, evaluating, relating, and drawing conclusions from information and
   knowledge.
-- **Memory:** The preservation and accessibility of experience and understanding over time.
-- **Learning:** The development or revision of understanding through experience and reasoning.
+- **Memory:** A capacity of Brian to preserve experience and understanding over time and keep them accessible.
+- **Learning:** A process that develops or revises understanding through experience and reasoning.
 
 ## Principles
 

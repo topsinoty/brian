@@ -1,14 +1,16 @@
-"""How a relater says entities relate."""
+"""A relation is a relationship as a relater states it, naming its entities instead of identifying them."""
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
 class Relation(BaseModel):
-    """A link of some kind from one entity to another, by name.
+    """
+    A relation is a relationship as a relater states it, naming its
+    entities instead of identifying them.
 
-    ``subject`` and ``target`` are entity names. ``holds`` is when the
-    link holds. ``subject_cues`` and ``target_cues`` are other words that
-    bring each entity to mind: aliases, pronouns, and attributes.
+    ``subject`` and ``target`` are entity names. ``holds`` is when it
+    holds. ``subject_cues`` and ``target_cues`` are aliases, pronouns, and
+    attributes that bring each entity to mind.
     """
 
     model_config = ConfigDict(frozen=True)

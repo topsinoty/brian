@@ -1,13 +1,15 @@
-"""Protocol for consulting an external client."""
+"""A client is a role played by a model, a tool, a store, or a person outside the core that answers Brian's requests."""
 
 from typing import Protocol
 
 
 class Client[Request, Response](Protocol):
-    """Send a request to an external client and return its response.
+    """
+    A client is a role played by a model, a tool, a store, or a person
+    outside the core that answers Brian's requests.
 
-    ``Request`` is the type sent to the client; ``Response`` is the type
-    it returns. The client may be a model, a tool, or a person.
+    ``Request`` is the type of request it is sent; ``Response`` is the type
+    of answer it returns.
     """
 
     @property
