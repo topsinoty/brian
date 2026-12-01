@@ -11,11 +11,13 @@ from brian.core.string_receiver import StringReceiver
 from brian.protocol.store import Store
 
 
-def no_dupes(storage: Store):
-    return lambda data: data not in storage.fetch()
+def is_new(store: Store, source: str, data: str) -> bool:
+    seen = [(experience.data, experience.source) for experience in store.fetch_experiences()]
+    return (data, source) not in seen
 
 
 def main():
+    source = "console"
     relayer = ConsoleRelayer()
     store = FileStore(Path("memory.jsonl"))
 
@@ -26,17 +28,17 @@ def main():
                             "Reply with the interpretation only.\n\n"
         )
     )
-    interpreter = ClientInterpreter(client)
+    interpreter = ClientInterpreter(client, name="pi")
 
     reviewer = PolicyReviewer(
         data_policy={
-            "no-duplicates": no_dupes(store)
+            "no-duplicates": lambda data: is_new(store, source, data)
         },
         information_policy={}
     )
 
     rememberer = SimpleRememberer(store)
-    receiver = StringReceiver(rememberer, reviewer, interpreter)
+    receiver = StringReceiver(rememberer, reviewer, interpreter, source)
     retriever = SimpleRetriever(relayer, store, reviewer)
 
     receiver.receive("Hello, world")

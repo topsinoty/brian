@@ -4,6 +4,8 @@ from brian.protocol.interpreter import Interpreter
 
 
 @dataclass(frozen=True)
-class SimpleInterpreter[Information](Interpreter[Information, Information]):
-    def interpret(self, data: Information) -> Information:
+class SimpleInterpreter[Data](Interpreter[Data, Data]):
+    name = "simple"
+
+    def interpret(self, data: Data) -> Data:
         return data

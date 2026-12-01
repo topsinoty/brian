@@ -13,6 +13,6 @@ class SimpleRetriever[DataRepr](Retriever[DataRepr]):
     reviewer: Reviewer
 
     def retrieve(self, query: DataRepr):
-        for data in self.store.fetch():
-            if query in data and self.reviewer.review(data):
-                self.relayer.relay(data)
+        for information in self.store.fetch_information():
+            if query in information.interpretation and self.reviewer.review(information):
+                self.relayer.relay(information)
