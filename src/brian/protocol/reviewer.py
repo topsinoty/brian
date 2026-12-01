@@ -19,11 +19,11 @@ class Reviewer[Data, Information](Protocol):
         """
         ...
 
-    def review(self, information: Information) -> None:
+    def review(self, information: Information) -> bool:
         """
-        Review information before it is relayed.
+        Decide whether information may proceed to be relayed.
 
         :param information: Information to review.
-        :return: None.
+        :return: True if it passes review, otherwise False.
         """
         ...

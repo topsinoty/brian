@@ -2,9 +2,9 @@ from core.console_relayer import ConsoleRelayer
 from core.mem_store import MemoryStore
 from core.policy_reviewer import PolicyReviewer
 from core.simple_rememberer import SimpleRememberer
+from core.simple_interpreter import SimpleInterpreter
 from core.simple_retriever import SimpleRetriever
 from core.str_receiver import StringReceiver
-from protocol import retriever
 from protocol.storage import Store
 
 
@@ -15,14 +15,18 @@ def no_dups(storage: Store):
 if __name__ == '__main__':
     relayer = ConsoleRelayer()
     store = MemoryStore()
+    interpreter = SimpleInterpreter()
 
-    reviewer = PolicyReviewer({
-        "no-duplicates": no_dups(store)
-    })
+    reviewer = PolicyReviewer(
+        data_policy={
+            "no-duplicates": no_dups(store)
+        },
+        information_policy={}
+    )
 
     rememberer = SimpleRememberer(store)
-    receiver = StringReceiver(rememberer, reviewer)
-    retriever = SimpleRetriever(relayer=relayer, store=store)
+    receiver = StringReceiver(rememberer, reviewer, interpreter)
+    retriever = SimpleRetriever(relayer, store, reviewer)
 
     receiver.receive("Hello, world")
     receiver.receive("Hello, world", "Hello, Brian")
@@ -85,4 +89,3 @@ if __name__ == '__main__':
     retriever.retrieve("nonexistent")
     retriever.retrieve("")
     retriever.retrieve(" ")
-
