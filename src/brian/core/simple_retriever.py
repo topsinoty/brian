@@ -1,9 +1,9 @@
 from dataclasses import dataclass
 
-from protocol.relayer import Relayer
-from protocol.retriever import Retriever
-from protocol.reviewer import Reviewer
-from protocol.store import Store
+from brian.protocol.relayer import Relayer
+from brian.protocol.retriever import Retriever
+from brian.protocol.reviewer import Reviewer
+from brian.protocol.store import Store
 
 
 @dataclass(frozen=True)

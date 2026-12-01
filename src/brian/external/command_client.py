@@ -1,7 +1,7 @@
 import subprocess
 from dataclasses import dataclass
 
-from protocol.client import Client
+from brian.protocol.client import Client
 
 
 @dataclass(frozen=True)

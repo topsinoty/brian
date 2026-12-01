@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from protocol.interpreter import Interpreter
+from brian.protocol.interpreter import Interpreter
 
 
 @dataclass(frozen=True)

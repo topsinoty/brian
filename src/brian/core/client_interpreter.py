@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
-from protocol.client import Client
-from protocol.interpreter import Interpreter
+from brian.protocol.client import Client
+from brian.protocol.interpreter import Interpreter
 
 
 @dataclass(frozen=True)

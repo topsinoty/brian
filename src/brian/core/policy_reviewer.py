@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 from typing import Callable
 
-from protocol.reviewer import Reviewer
+from brian.protocol.reviewer import Reviewer
 
 type Policy = Callable[[str], bool]
 

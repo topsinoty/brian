@@ -1,9 +1,9 @@
 from dataclasses import dataclass
 
-from protocol.interpreter import Interpreter
-from protocol.receiver import Receiver
-from protocol.rememberer import Rememberer
-from protocol.reviewer import Reviewer
+from brian.protocol.interpreter import Interpreter
+from brian.protocol.receiver import Receiver
+from brian.protocol.rememberer import Rememberer
+from brian.protocol.reviewer import Reviewer
 
 
 @dataclass(frozen=True)

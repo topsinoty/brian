@@ -1,19 +1,19 @@
-from core.client_interpreter import ClientInterpreter
-from external.command_client import CommandClient
-from external.console_relayer import ConsoleRelayer
-from external.memory_store import MemoryStore
-from core.policy_reviewer import PolicyReviewer
-from core.simple_rememberer import SimpleRememberer
-from core.simple_retriever import SimpleRetriever
-from core.string_receiver import StringReceiver
-from protocol.store import Store
+from brian.core.client_interpreter import ClientInterpreter
+from brian.external.command_client import CommandClient
+from brian.external.console_relayer import ConsoleRelayer
+from brian.external.memory_store import MemoryStore
+from brian.core.policy_reviewer import PolicyReviewer
+from brian.core.simple_rememberer import SimpleRememberer
+from brian.core.simple_retriever import SimpleRetriever
+from brian.core.string_receiver import StringReceiver
+from brian.protocol.store import Store
 
 
 def no_dupes(storage: Store):
     return lambda data: data not in storage.fetch()
 
 
-if __name__ == '__main__':
+def main():
     relayer = ConsoleRelayer()
     store = MemoryStore()
 
@@ -98,3 +98,7 @@ if __name__ == '__main__':
     retriever.retrieve("nonexistent")
     retriever.retrieve("")
     retriever.retrieve(" ")
+
+
+if __name__ == '__main__':
+    main()

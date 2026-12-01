@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 
-from protocol.store import Store
+from brian.protocol.store import Store
 
 
 @dataclass(frozen=True)

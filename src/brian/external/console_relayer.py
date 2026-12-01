@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from protocol.relayer import Relayer
+from brian.protocol.relayer import Relayer
 
 @dataclass(frozen=True)
 class ConsoleRelayer[Information](Relayer[Information]):
