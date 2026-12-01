@@ -1,0 +1,11 @@
+[Unit]
+Description=Brian memory server
+
+[Service]
+EnvironmentFile=-%h/.brian/environment
+ExecStart=%h/.local/bin/brian_mcp
+Restart=on-failure
+TimeoutStopSec=300
+
+[Install]
+WantedBy=default.target

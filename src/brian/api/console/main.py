@@ -1,19 +1,17 @@
-from pathlib import Path
+import os
 
 from brian.api.console.error_handler import ConsoleErrorHandler
 from brian.api.console.session import ConsoleSession
-from brian.api.wiring import build_engine
-from brian.external.console_relayer import ConsoleRelayer
+from brian.external.mcp_tool_client import McpToolClient
 from brian.external.thread_worker import ThreadWorker
 
 
 def main():
-    source = "console"
-    relayer = ConsoleRelayer()
-    path = Path("memory.jsonl")
-    engine = build_engine(path, source)
+    url = os.environ.get("BRIAN_URL", "http://127.0.0.1:7337/mcp")
+    remember = McpToolClient(url=url, tool="remember", argument="statement")
+    recall = McpToolClient(url=url, tool="recall", argument="question")
 
-    session = ConsoleSession(brian=engine, relayer=relayer)
+    session = ConsoleSession(remember=remember, recall=recall)
     worker = ThreadWorker(receiver=session, error_handler=ConsoleErrorHandler())
     worker.start()
 

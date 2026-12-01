@@ -1,6 +1,8 @@
 import os
+import signal
 from pathlib import Path
 
+import uvicorn
 from mcp.server.mcpserver import MCPServer
 
 from brian.api.mcp.endpoints import RecallEndpoint, RememberEndpoint
@@ -21,6 +23,20 @@ def memory_path() -> Path:
     return Path.home() / ".brian" / "memory.jsonl"
 
 
+def drain_after_exit_signal() -> None:
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+
+
+def serve(server: MCPServer) -> None:
+    host = os.environ.get("BRIAN_HOST", "127.0.0.1")
+    port = int(os.environ.get("BRIAN_PORT", "7337"))
+    app = server.streamable_http_app(host=host)
+    config = uvicorn.Config(app, host=host, port=port, timeout_graceful_shutdown=5)
+    drain_after_exit_signal()
+    uvicorn.Server(config).run()
+
+
 def main() -> None:
     path = memory_path()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -39,5 +55,5 @@ def main() -> None:
     for endpoint in endpoints:
         server.add_tool(endpoint.handle, name=endpoint.name, description=endpoint.description)
 
-    server.run()
+    serve(server)
     worker.stop()

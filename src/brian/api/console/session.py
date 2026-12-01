@@ -1,19 +1,17 @@
 from dataclasses import dataclass
 
-from brian.protocol.brian import Brian
+from brian.protocol.client import Client
 from brian.protocol.receiver import Receiver
-from brian.protocol.relayer import Relayer
 
 
 @dataclass(frozen=True)
 class ConsoleSession(Receiver[str]):
-    brian: Brian[str, str]
-    relayer: Relayer
+    remember: Client[str, str]
+    recall: Client[str, str]
 
     def receive(self, *data: str) -> None:
         for line in data:
             if line.endswith("?"):
-                self.relayer.relay(self.brian.retrieve(line))
+                print(self.recall.ask(line))
             else:
-                self.brian.receive(line)
-                print(f"remembered: {line}")
+                print(self.remember.ask(line))
