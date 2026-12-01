@@ -13,8 +13,8 @@ dependencies = [
 
 [project.scripts]
 brian = "brian:main"
-console_api = "brian.api.console:main"
-brian_mcp = "brian.api.mcp_server:main"
+console_api = "brian.api.console.main:main"
+brian_mcp = "brian.api.mcp.main:main"
 
 [build-system]
 requires = ["uv_build>=0.12.23,<0.13.0"]
