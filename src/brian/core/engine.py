@@ -189,7 +189,15 @@ class Engine[Data](Brian[Data, str]):
 
     def _recall_knowledge(self, connections: tuple[str, ...]) -> tuple[Knowledge, ...]:
         known = self.knowledge.fetch()
-        return tuple(known[i] for i in connections if i in known)
+        connected = tuple(known[i] for i in connections if i in known)
+        derived = tuple(each for each in known.values() if self._derived_from(each, connections))
+        recalled = connected + tuple(each for each in derived if each not in connected)
+        return recalled
+
+    def _derived_from(self, knowledge: Knowledge, connections: tuple[str, ...]) -> bool:
+        cited = knowledge.basis + knowledge.supersedes
+        shared = [i for i in cited if i in connections]
+        return bool(shared)
 
     def _outdated(
         self,
