@@ -54,4 +54,5 @@ def build_engine(path: Path, source: str) -> Engine[str]:
         reasoner=reasoner,
         relater=relater,
         matcher=matcher,
+        identifier=matcher,
     )

@@ -1,10 +1,9 @@
-import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from difflib import get_close_matches
 from uuid import uuid4
 
-from brian.core.identity import entity_id, information_id, knowledge_id, relationship_id
+from brian.core.identity import canonical, entity_id, information_id, knowledge_id, relationship_id, words_of
 from brian.model.conclusion import Conclusion
 from brian.model.cue import Cue
 from brian.model.entity import Entity
@@ -39,10 +38,6 @@ def is_blank(text: str) -> bool:
     return text.strip() == ""
 
 
-def words_of(text: str) -> tuple[str, ...]:
-    return tuple(re.findall(r"\w+", text.lower()))
-
-
 def cleaned(cues: tuple[str, ...]) -> tuple[str, ...]:
     normalized = tuple(" ".join(words_of(cue)) for cue in cues)
     kept = tuple(cue for cue in normalized if not is_blank(cue))
@@ -62,6 +57,7 @@ class Engine[Data](Brian[Data, str]):
     reasoner: Client[Request[Premises], tuple[Conclusion, ...]]
     relater: Client[Request[str], tuple[Relation, ...]]
     matcher: Client[Request[Lookup], tuple[Cue, ...]]
+    identifier: Client[Request[Lookup], tuple[Cue, ...]]
     premise_limit: int = 10
     interpretation_task: str = (
         "Interpret the data within the context it is read in. "
@@ -81,6 +77,10 @@ class Engine[Data](Brian[Data, str]):
     matching_task: str = (
         "Say which of the known entities the query is about, by meaning, "
         "and which words of the query refer to each. Name only entities from the given names."
+    )
+    identifying_task: str = (
+        "Say which of the given names, if any, is the same thing as the query, not merely related to it. "
+        "Name only an entity from the given names, and only if it is the same thing."
     )
 
     def receive(self, *data: Data) -> None:
@@ -294,13 +294,17 @@ class Engine[Data](Brian[Data, str]):
             if not self._accepts_relation(relation):
                 continue
 
-            if self._contradicts(relation, supersedes):
+            subject = self._resolve(relation.subject)
+            target = self._resolve(relation.target)
+            linked = relationship_id(subject.id, relation.kind, target.id)
+
+            if self._contradicts(linked, supersedes):
                 continue
 
-            subject = self._mention(relation.subject, basis, relation.subject_cues)
-            target = self._mention(relation.target, basis, relation.target_cues)
+            subject = self._mention(subject, relation.subject, basis, relation.subject_cues)
+            target = self._mention(target, relation.target, basis, relation.target_cues)
             relationship = Relationship(
-                id=relationship_id(relation),
+                id=linked,
                 subject=subject.id,
                 kind=relation.kind,
                 target=target.id,
@@ -313,25 +317,96 @@ class Engine[Data](Brian[Data, str]):
 
         return tuple(entities)
 
-    def _contradicts(self, relation: Relation, supersedes: tuple[str, ...]) -> bool:
+    def _contradicts(self, linked: str, supersedes: tuple[str, ...]) -> bool:
         known = self.relationships.fetch()
-        relation_id = relationship_id(relation)
 
-        if relation_id not in known:
+        if linked not in known:
             return False
 
-        superseded = [i for i in known[relation_id].basis if i in supersedes]
+        superseded = [i for i in known[linked].basis if i in supersedes]
         return bool(superseded)
+
+    def _resolve(self, name: str) -> Entity:
+        known = self.entities.fetch()
+        named = entity_id(name)
+
+        if named in known:
+            return known[named]
+
+        cued = self._known_as(name, known)
+
+        if cued:
+            return cued[0]
+
+        identified = self._identify(name, known)
+
+        if identified:
+            return identified[0]
+
+        return Entity(id=named, name=name, basis=(), cues=())
+
+    def _known_as(self, name: str, known: dict[str, Entity]) -> tuple[Entity, ...]:
+        forms = (canonical(name), " ".join(words_of(name)))
+        cued: list[Entity] = []
+
+        for entity in known.values():
+            matching = [form for form in forms if form in entity.cues]
+
+            if matching:
+                cued.append(entity)
+
+        return tuple(cued[:1])
+
+    def _identify(self, name: str, known: dict[str, Entity]) -> tuple[Entity, ...]:
+        candidates = self._candidates(name, known)
+
+        if not candidates:
+            return ()
+
+        by_name = {entity.name: entity for entity in candidates}
+        lookup = Lookup(query=name, names=tuple(by_name))
+        request = Request(task=self.identifying_task, data=lookup)
+        answers = self.identifier.ask(request)
+        same = [by_name[answer.name] for answer in answers if answer.name in by_name]
+        return tuple(same[:1])
+
+    def _candidates(self, name: str, known: dict[str, Entity]) -> tuple[Entity, ...]:
+        distinctive = [word for word in words_of(canonical(name)) if len(word) > 2]
+        candidates: list[Entity] = []
+
+        for entity in known.values():
+            terms = words_of(canonical(entity.name))
+
+            for cue in entity.cues:
+                terms = terms + words_of(canonical(cue))
+
+            shared = [word for word in distinctive if word in terms]
+
+            if shared:
+                candidates.append(entity)
+
+        return tuple(candidates)
 
     def _accepts_relation(self, relation: Relation) -> bool:
         names = (relation.subject, relation.kind, relation.target)
         blanks = [name for name in names if is_blank(name)]
         return not blanks
 
-    def _mention(self, name: str, basis: tuple[str, ...], cues: tuple[str, ...]) -> Entity:
-        entity = Entity(id=entity_id(name), name=name, basis=basis, cues=cleaned(cues))
-        integrated = self._integrate(self.entities, entity)
-        return self._learn(integrated, entity.cues)
+    def _mention(
+        self,
+        entity: Entity,
+        name: str,
+        basis: tuple[str, ...],
+        cues: tuple[str, ...],
+    ) -> Entity:
+        aliases = cues
+
+        if canonical(name) != canonical(entity.name):
+            aliases = (name,) + cues
+
+        mention = Entity(id=entity.id, name=entity.name, basis=basis, cues=cleaned(aliases))
+        integrated = self._integrate(self.entities, mention)
+        return self._learn(integrated, mention.cues)
 
     def _learn(self, entity: Entity, cues: tuple[str, ...]) -> Entity:
         learned = append(entity.cues, cues)
