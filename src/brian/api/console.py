@@ -8,7 +8,7 @@ from core.str_receiver import StringReceiver
 from protocol.storage import Store
 
 
-def no_dups(storage: Store):
+def no_dupes(storage: Store):
     return lambda data: data not in storage.fetch()
 
 
@@ -19,7 +19,7 @@ if __name__ == '__main__':
 
     reviewer = PolicyReviewer(
         data_policy={
-            "no-duplicates": no_dups(store)
+            "no-duplicates": no_dupes(store)
         },
         information_policy={}
     )
