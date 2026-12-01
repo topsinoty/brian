@@ -1,8 +1,9 @@
+from core.client_interpreter import ClientInterpreter
+from external.command_client import CommandClient
 from external.console_relayer import ConsoleRelayer
 from external.memory_store import MemoryStore
 from core.policy_reviewer import PolicyReviewer
 from core.simple_rememberer import SimpleRememberer
-from core.simple_interpreter import SimpleInterpreter
 from core.simple_retriever import SimpleRetriever
 from core.string_receiver import StringReceiver
 from protocol.store import Store
@@ -15,7 +16,15 @@ def no_dupes(storage: Store):
 if __name__ == '__main__':
     relayer = ConsoleRelayer()
     store = MemoryStore()
-    interpreter = SimpleInterpreter()
+
+    client = CommandClient(
+        (
+            'pi', '-p', 'Interpret the data below. State the entities, their relationships, when they hold,'
+                            'and how certain they are. Do not add anything the data does not support. '
+                            "Reply with the interpretation only.\n\n"
+        )
+    )
+    interpreter = ClientInterpreter(client)
 
     reviewer = PolicyReviewer(
         data_policy={
