@@ -1,19 +1,24 @@
-import os
+from pathlib import Path
 
-from brian.api.console.error_handler import ConsoleErrorHandler
 from brian.api.console.session import ConsoleSession
-from brian.external.mcp_tool_client import McpToolClient
-from brian.external.thread_worker import ThreadWorker
+from brian.api.wiring import build_engine
+from brian.external.command_client import CommandClient
+from brian.external.console_relayer import ConsoleRelayer
+
+PI = (
+    "pi", "-p",
+    "--no-tools", "--no-extensions", "--no-mcp", "--no-skills", "--no-prompt-templates",
+    "--no-context-files", "--no-themes", "--no-session", "--offline",
+    "--thinking", "off",
+    "--system-prompt", "You are part of a memory system. Answer every request with one JSON object only.",
+)
 
 
 def main():
-    url = os.environ.get("BRIAN_URL", "http://127.0.0.1:7337/mcp")
-    remember = McpToolClient(url=url, tool="remember", argument="statement")
-    recall = McpToolClient(url=url, tool="recall", argument="question")
-
-    session = ConsoleSession(remember=remember, recall=recall)
-    worker = ThreadWorker(receiver=session, error_handler=ConsoleErrorHandler())
-    worker.start()
+    path = Path("memory.jsonl")
+    pi = CommandClient(PI)
+    engine = build_engine(path, "console", pi)
+    session = ConsoleSession(brian=engine, relayer=ConsoleRelayer())
 
     print("Tell Brian something, or ask with a question mark. An empty line ends.")
 
@@ -24,13 +29,11 @@ def main():
             if not line:
                 break
 
-            worker.submit(line)
+            try:
+                session.receive(line)
+            except Exception as error:
+                print(f"could not handle {line!r}: {error}")
     except (EOFError, KeyboardInterrupt):
-        print()
-
-    try:
-        worker.stop()
-    except KeyboardInterrupt:
         print()
 
 

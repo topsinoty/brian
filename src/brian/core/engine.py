@@ -1,6 +1,7 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from difflib import get_close_matches
+from threading import Lock
 from uuid import uuid4
 
 from brian.core.identity import canonical, entity_id, information_id, knowledge_id, relationship_id, words_of
@@ -82,6 +83,7 @@ class Engine[Data](Brian[Data, str]):
         "Say which of the given names, if any, is the same thing as the query, not merely related to it. "
         "Name only an entity from the given names, and only if it is the same thing."
     )
+    _merging: Lock = field(default_factory=Lock, init=False, repr=False)
 
     def receive(self, *data: Data) -> None:
         for item in data:
@@ -409,14 +411,16 @@ class Engine[Data](Brian[Data, str]):
         return self._learn(integrated, mention.cues)
 
     def _learn(self, entity: Entity, cues: tuple[str, ...]) -> Entity:
-        learned = append(entity.cues, cues)
+        with self._merging:
+            latest = self.entities.fetch()[entity.id]
+            learned = append(latest.cues, cues)
 
-        if learned == entity.cues:
-            return entity
+            if learned == latest.cues:
+                return latest
 
-        updated = entity._replace(cues=learned)
-        self.entities.save(updated)
-        return updated
+            updated = latest._replace(cues=learned)
+            self.entities.save(updated)
+            return updated
 
     def _premises(self, information: Information, entities: tuple[Entity, ...]) -> Premises:
         connections = self._connections(information, entities)
@@ -491,16 +495,17 @@ class Engine[Data](Brian[Data, str]):
         return not unknown
 
     def _integrate[Item: Derived](self, store: Store[Item], record: Item) -> Item:
-        known = store.fetch()
+        with self._merging:
+            known = store.fetch()
 
-        if record.id in known:
-            existing = known[record.id]
-            basis = append(existing.basis, record.basis)
+            if record.id in known:
+                existing = known[record.id]
+                basis = append(existing.basis, record.basis)
 
-            if basis == existing.basis:
-                return existing
+                if basis == existing.basis:
+                    return existing
 
-            record = existing._replace(basis=basis)
+                record = existing._replace(basis=basis)
 
-        store.save(record)
-        return record
+            store.save(record)
+            return record

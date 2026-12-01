@@ -1,15 +1,18 @@
 import os
-import signal
 from pathlib import Path
+from urllib.parse import urlparse
 
 import uvicorn
+from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions, RevocationOptions
 from mcp.server.mcpserver import MCPServer
+from mcp.server.transport_security import TransportSecuritySettings
 
-from brian.api.mcp.endpoints import RecallEndpoint, RememberEndpoint
-from brian.api.mcp.error_handler import StderrErrorHandler
+from brian.api.mcp.answer import AnswerEndpoint
+from brian.api.mcp.recall import RecallEndpoint
+from brian.api.mcp.remember import RememberEndpoint
 from brian.api.wiring import build_engine
-from brian.external.thread_worker import ThreadWorker
-from brian.protocol.api.endpoint import Endpoint
+from brian.external.agent_client import AgentClient
+from brian.external.github_authorization import GithubAuthorization
 
 INSTRUCTIONS = Path(__file__).with_name("instructions.md").read_text()
 
@@ -23,37 +26,56 @@ def memory_path() -> Path:
     return Path.home() / ".brian" / "memory.jsonl"
 
 
-def drain_after_exit_signal() -> None:
-    signal.signal(signal.SIGTERM, signal.SIG_IGN)
-    signal.signal(signal.SIGINT, signal.SIG_IGN)
+def github_authorization(url: str) -> GithubAuthorization:
+    return GithubAuthorization(
+        url=url,
+        client_id=os.environ["BRIAN_GITHUB_CLIENT_ID"],
+        client_secret=os.environ["BRIAN_GITHUB_CLIENT_SECRET"],
+        owner=os.environ["BRIAN_OWNER"],
+    )
 
 
-def serve(server: MCPServer) -> None:
+def auth_settings(url: str) -> AuthSettings:
+    return AuthSettings(
+        issuer_url=url,
+        resource_server_url=f"{url}/mcp",
+        client_registration_options=ClientRegistrationOptions(enabled=True),
+        revocation_options=RevocationOptions(enabled=True),
+    )
+
+
+def serve(server: MCPServer, url: str) -> None:
     host = os.environ.get("BRIAN_HOST", "127.0.0.1")
     port = int(os.environ.get("BRIAN_PORT", "7337"))
-    app = server.streamable_http_app(host=host)
+    public_host = urlparse(url).netloc
+    security = TransportSecuritySettings(allowed_hosts=[public_host])
+    app = server.streamable_http_app(host=host, transport_security=security)
     config = uvicorn.Config(app, host=host, port=port, timeout_graceful_shutdown=5)
-    drain_after_exit_signal()
     uvicorn.Server(config).run()
 
 
 def main() -> None:
+    url = os.environ["BRIAN_URL"]
     path = memory_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    engine = build_engine(path, "mcp")
 
-    worker = ThreadWorker(receiver=engine, error_handler=StderrErrorHandler())
-    worker.start()
+    agent = AgentClient()
+    engine = build_engine(path, "mcp", agent)
 
-    endpoints: tuple[Endpoint[str, str], ...] = (
-        RememberEndpoint(worker=worker),
-        RecallEndpoint(retriever=engine, worker=worker),
+    remember = RememberEndpoint(receiver=engine, agent=agent)
+    recall = RecallEndpoint(retriever=engine, agent=agent)
+    answer = AnswerEndpoint(agent=agent)
+
+    authorization = github_authorization(url)
+    server = MCPServer(
+        name="brian",
+        instructions=INSTRUCTIONS,
+        auth_server_provider=authorization,
+        auth=auth_settings(url),
     )
+    server.custom_route("/callback", methods=["GET"])(authorization.callback)
+    server.add_tool(remember.handle, name=remember.name, description=remember.description)
+    server.add_tool(recall.handle, name=recall.name, description=recall.description)
+    server.add_tool(answer.handle, name=answer.name, description=answer.description)
 
-    server = MCPServer(name="brian", instructions=INSTRUCTIONS)
-
-    for endpoint in endpoints:
-        server.add_tool(endpoint.handle, name=endpoint.name, description=endpoint.description)
-
-    serve(server)
-    worker.stop()
+    serve(server, url)

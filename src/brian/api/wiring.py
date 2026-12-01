@@ -13,32 +13,23 @@ from brian.external.codec.json.premises import JsonPremisesCodec
 from brian.external.codec.json.relations import JsonRelationsCodec
 from brian.external.codec.json.relationship import JsonRelationshipCodec
 from brian.external.codec.json.text import JsonTextCodec
-from brian.external.command_client import CommandClient
 from brian.external.file_store import FileStore
 from brian.external.json_client import JsonClient
 from brian.external.policy_reviewer import PolicyReviewer
+from brian.protocol.client import Client
 
 
-def build_engine(path: Path, source: str) -> Engine[str]:
+def build_engine(path: Path, source: str, model: Client[str, str]) -> Engine[str]:
     experiences = FileStore(path, JsonExperienceCodec())
     information = FileStore(path, JsonInformationCodec())
     knowledge = FileStore(path, JsonKnowledgeCodec())
     entities = FileStore(path, JsonEntityCodec())
     relationships = FileStore(path, JsonRelationshipCodec())
 
-    pi = CommandClient(
-        (
-            "pi", "-p",
-            "--no-tools", "--no-extensions", "--no-mcp", "--no-skills", "--no-prompt-templates",
-            "--no-context-files", "--no-themes", "--no-session", "--offline",
-            "--thinking", "off",
-            "--system-prompt", "You are part of a memory system. Answer every request with one JSON object only.",
-        )
-    )
-    interpreter = JsonClient(pi, JsonTextCodec(), JsonMeaningCodec())
-    reasoner = JsonClient(pi, JsonPremisesCodec(), JsonConclusionsCodec())
-    relater = JsonClient(pi, JsonTextCodec(), JsonRelationsCodec())
-    matcher = JsonClient(pi, JsonLookupCodec(), JsonCuesCodec())
+    interpreter = JsonClient(model, JsonTextCodec(), JsonMeaningCodec())
+    reasoner = JsonClient(model, JsonPremisesCodec(), JsonConclusionsCodec())
+    relater = JsonClient(model, JsonTextCodec(), JsonRelationsCodec())
+    matcher = JsonClient(model, JsonLookupCodec(), JsonCuesCodec())
 
     reviewer = PolicyReviewer[str]()
 

@@ -1,9 +1,14 @@
 # Brian
 
-Brian is the user's long-term memory across conversations and agents. It has two tools:
+Brian is the user's long-term memory across conversations and agents. It has three tools:
 
 - `recall(question)`: returns relationships, information, and knowledge, marking what is outdated and what replaced it.
-- `remember(statement)`: queues one statement and returns at once. Brian interprets, relates, and reasons from it in the background.
+- `remember(statement)`: keeps one statement. Brian decides what it means and how it relates to what it knows, and asks you to do that work.
+- `answer(reply)`: answers a request Brian asked during `remember` or `recall`.
+
+## When Brian asks
+
+Brian has no model of its own; you do its thinking. When a tool returns "Brian asks (conversation …)", work out the answer yourself from the request alone and call `answer` with that conversation id and only the JSON object it asked for. Keep answering until Brian returns its result ("Remembered." or a recollection). Do not abandon a conversation midway: what was asked is lost until it is answered.
 
 ## When to recall
 
@@ -22,7 +27,6 @@ Recall a few times with different subjects rather than once with everything: the
 
 - Trust what Brian returns over your assumptions, but verify anything that names a file, function, or flag before relying on it. Memory reflects what was true when it was kept.
 - Anything marked outdated has been replaced; follow the replacement.
-- "Still remembering N statement(s)" means background work is unfinished. Recall again later if you need what was just remembered.
 - "Nothing recalled." means Brian does not know yet. It is not evidence that something is false.
 
 ## When to remember
@@ -55,7 +59,7 @@ One plain statement per call. Each statement must stand alone, because Brian rea
 Good: "The user's rule: never commit to git unless the user asks."
 Bad: "remember not to commit and also keep diffs small, like we said earlier"
 
-Independent `remember` calls can be sent in parallel.
+Independent `remember` calls can run in parallel; each one finishes when Brian says it is remembered.
 
 ## Working in a project
 
