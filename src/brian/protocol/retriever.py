@@ -5,13 +5,13 @@ from typing import Protocol
 from brian.model.information import Information
 
 
-class Retriever[DataRepr](Protocol):
+class Retriever[Query](Protocol):
     """Find information relevant to a retrieval request.
 
-    ``DataRepr`` is the type of request.
+    ``Query`` is the type of request.
     """
 
-    def retrieve(self, query: DataRepr) -> Information:
+    def retrieve(self, query: Query) -> Information:
         """
         Return information relevant to the request.
 
