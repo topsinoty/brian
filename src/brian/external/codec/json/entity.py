@@ -17,8 +17,13 @@ class JsonEntityCodec(Codec[Entity]):
                 "items": {"type": "string"},
                 "description": "ids of the information and knowledge that mention it",
             },
+            "cues": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "words that bring it to mind besides its name",
+            },
         },
-        "required": ["id", "name", "basis"],
+        "required": ["id", "name", "basis", "cues"],
     }
 
     def encode(self, record: Entity) -> dict:
@@ -26,6 +31,7 @@ class JsonEntityCodec(Codec[Entity]):
             "id": record.id,
             "name": record.name,
             "basis": list(record.basis),
+            "cues": list(record.cues),
         }
 
     def decode(self, encoded: dict) -> Entity:
@@ -33,4 +39,5 @@ class JsonEntityCodec(Codec[Entity]):
             id=encoded["id"],
             name=encoded["name"],
             basis=tuple(encoded["basis"]),
+            cues=tuple(encoded.get("cues", [])),
         )

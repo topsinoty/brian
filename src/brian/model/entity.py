@@ -8,9 +8,12 @@ class Entity(NamedTuple):
 
     ``basis`` are the ids of the information and knowledge that mention
     it. Each new mention is appended, so the entity collects what is known
-    about it.
+    about it. ``cues`` are words that bring it to mind besides its name;
+    they are added when it is related and when it is recalled by meaning,
+    so it is found more directly over time.
     """
 
     id: str
     name: str
     basis: tuple[str, ...]
+    cues: tuple[str, ...]

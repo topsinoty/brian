@@ -58,13 +58,15 @@ To keep Brian responsible for its understanding, regardless of who or what does 
 - Identify the entities that information and knowledge are about, and the relationships between them.
 - Link what is new to what is already known through those entities, so it can be reasoned from and retrieved.
 - Relate new information before reasoning from it, and relate what reasoning derives.
+- Give entities the cues that bring them to mind: aliases, pronouns, and attributes.
 - Ask a client whether different names refer to the same thing.
 
 ### Retrieve
 
 - Determine what is relevant to a request through meaning, relationships, and context.
 - Return what is relevant together with its basis.
-- Ask a client to match by meaning where exact matching is not enough.
+- Recall entities by their names and cues, tolerating small differences in wording.
+- Ask a client to match by meaning where that is not enough.
 
 ### Review
 
@@ -81,3 +83,4 @@ To keep Brian responsible for its understanding, regardless of who or what does 
 - Determine what to reconsider when new experiences or knowledge affect existing understanding.
 - Ask clients to interpret and reason again, and accept their answers as in Interpret and Reason.
 - Preserve previous understanding and its history alongside what replaces it.
+- Learn the cues that recall by meaning finds, so the same request is recalled directly next time.
