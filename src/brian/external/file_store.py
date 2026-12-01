@@ -1,5 +1,5 @@
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from brian.protocol.codec import Codec
@@ -11,6 +11,12 @@ from brian.protocol.store import Store
 class FileStore[Item: Record](Store[Item]):
     path: Path
     codec: Codec[Item]
+    _records: dict[str, Item] = field(default_factory=dict, init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        for row in self._read():
+            record = self.codec.decode(row["record"])
+            self._records[record.id] = record
 
     def save(self, record: Item) -> None:
         row = {
@@ -21,14 +27,10 @@ class FileStore[Item: Record](Store[Item]):
         with self.path.open("a") as file:
             file.write(json.dumps(row) + "\n")
 
+        self._records[record.id] = record
+
     def fetch(self) -> dict[str, Item]:
-        records = {}
-
-        for row in self._read():
-            record = self.codec.decode(row["record"])
-            records[record.id] = record
-
-        return records
+        return dict(self._records)
 
     def _read(self) -> list[dict]:
         if not self.path.exists():
