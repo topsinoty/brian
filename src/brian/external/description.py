@@ -26,6 +26,9 @@ def describe(recollection: Recollection) -> tuple[str, ...]:
 
 
 def mark(line: str, record_id: str, recollection: Recollection) -> str:
+    if record_id in recollection.unsupported:
+        return f"{line} [unsupported: what it rests on no longer holds; it may still hold]"
+
     if record_id not in recollection.outdated:
         return line
 

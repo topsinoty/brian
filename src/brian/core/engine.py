@@ -108,13 +108,15 @@ class Engine[Data](Brian[Data, str]):
         connections = self._connections_of(entities, relationships)
         information = self._recall_information(connections)
         knowledge = self._recall_knowledge(connections)
-        outdated = self._outdated(relationships, information, knowledge)
+        outdated = self._outdated(information, knowledge)
+        unsupported = self._unsupported(relationships)
         return Recollection(
             entities=entities,
             relationships=relationships,
             information=information,
             knowledge=knowledge,
             outdated=outdated,
+            unsupported=unsupported,
         )
 
     def _cued(self, query: str) -> tuple[Entity, ...]:
@@ -209,23 +211,17 @@ class Engine[Data](Brian[Data, str]):
         shared = [i for i in cited if i in connections]
         return bool(shared)
 
-    def _outdated(
-        self,
-        relationships: tuple[Relationship, ...],
-        information: tuple[Information, ...],
-        knowledge: tuple[Knowledge, ...],
-    ) -> tuple[str, ...]:
+    def _outdated(self, information: tuple[Information, ...], knowledge: tuple[Knowledge, ...]) -> tuple[str, ...]:
         superseded = self._superseded()
         information_ids = tuple(each.id for each in information)
         knowledge_ids = tuple(each.id for each in knowledge)
         recalled = information_ids + knowledge_ids
-        outdated = tuple(i for i in recalled if i in superseded)
+        return tuple(i for i in recalled if i in superseded)
 
-        for relationship in relationships:
-            if self._rests_only_on(relationship, superseded):
-                outdated = append(outdated, (relationship.id,))
-
-        return outdated
+    def _unsupported(self, relationships: tuple[Relationship, ...]) -> tuple[str, ...]:
+        superseded = self._superseded()
+        unsupported = [each.id for each in relationships if self._rests_only_on(each, superseded)]
+        return tuple(unsupported)
 
     def _superseded(self) -> tuple[str, ...]:
         superseded: tuple[str, ...] = ()

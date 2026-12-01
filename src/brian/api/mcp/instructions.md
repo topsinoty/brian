@@ -27,6 +27,7 @@ Recall a few times with different subjects rather than once with everything: the
 
 - Trust what Brian returns over your assumptions, but verify anything that names a file, function, or flag before relying on it. Memory reflects what was true when it was kept.
 - Anything marked outdated has been replaced; follow the replacement.
+- Anything marked unsupported has lost what it rested on. It may still hold; check it before relying on it.
 - "Nothing recalled." means Brian does not know yet. It is not evidence that something is false.
 
 ## When to remember

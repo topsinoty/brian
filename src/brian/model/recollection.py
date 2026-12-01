@@ -1,4 +1,4 @@
-"""What Brian recalls for a request."""
+"""A recollection is the part of memory that is relevant to a question."""
 
 from pydantic import BaseModel, ConfigDict
 
@@ -9,14 +9,16 @@ from brian.model.relationship import Relationship
 
 
 class Recollection(BaseModel):
-    """What is relevant to a request, reached through relating.
+    """
+    A recollection is the part of memory that is relevant to a question.
 
-    ``entities`` are the entities the request names and those directly
-    related to them; ``relationships`` connect them. ``information`` and
-    ``knowledge`` are what those entities and relationships rest on, each
-    with its own basis. ``outdated`` are the ids of the recalled records
-    that no longer hold: superseded information and knowledge, and
-    relationships that rest only on them.
+    ``entities`` are the entities the question names and the entities
+    directly related to them. ``relationships`` link them. ``information``
+    and ``knowledge`` are what those rest on. ``outdated`` lists the found
+    information and knowledge that later knowledge shows no longer hold.
+    ``unsupported`` lists the found relationships whose whole basis is
+    outdated; losing support does not make them wrong, so they need
+    reconsidering.
     """
 
     model_config = ConfigDict(frozen=True)
@@ -26,3 +28,4 @@ class Recollection(BaseModel):
     information: tuple[Information, ...]
     knowledge: tuple[Knowledge, ...]
     outdated: tuple[str, ...]
+    unsupported: tuple[str, ...]
