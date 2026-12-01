@@ -1,21 +1,32 @@
-"""Protocol for storing and retrieving information."""
+"""Protocol for storing and retrieving experiences and information."""
 
 from typing import Protocol
 
+from brian.model.experience import Experience
 from brian.model.information import Information
 
 
 class Store(Protocol):
     """Store and return experiences and information in a chosen form."""
 
-class Store[Information](Protocol):
-    """Store and return information in a chosen form.
+    def store_experience(self, experience: Experience) -> None:
+        """
+        Preserve an experience for later access.
 
-    ``Information`` is the type accepted by :meth:`store` and returned by
-    :meth:`fetch`.
-    """
+        :param experience: Experience to preserve.
+        :return: None.
+        """
+        ...
 
-    def store(self, information: Information) -> None:
+    def fetch_experiences(self) -> tuple[Experience, ...]:
+        """
+        Return experiences available from the store.
+
+        :return: The available experiences as a tuple.
+        """
+        ...
+
+    def store_information(self, information: Information) -> None:
         """
         Preserve information for later access.
 
@@ -24,7 +35,7 @@ class Store[Information](Protocol):
         """
         ...
 
-    def fetch(self) -> tuple[Information, ...]:
+    def fetch_information(self) -> tuple[Information, ...]:
         """
         Return information available from the store.
 

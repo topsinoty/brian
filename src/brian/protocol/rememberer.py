@@ -1,19 +1,26 @@
-"""Protocol for processing information for memory."""
+"""Protocol for preserving experiences and information in memory."""
 
 from typing import Protocol
 
+from brian.model.experience import Experience
 from brian.model.information import Information
+
 
 class Rememberer(Protocol):
     """Preserve what was encountered and what was understood from it."""
 
-    ``Information`` is the representation handled by the remembering process;
-    it need not be the same type as the original data.
-    """
-
-    def remember(self, information: Information) -> None:
+    def remember_experience(self, experience: Experience) -> None:
         """
-        Consider information for storage after it has been validated.
+        Remember an experience. Every experience is remembered.
+
+        :param experience: Experience to remember.
+        :return: None.
+        """
+        ...
+
+    def remember_information(self, information: Information) -> None:
+        """
+        Consider information for memory after it has been interpreted.
 
         :param information: Information to consider for memory.
         :return: None.
