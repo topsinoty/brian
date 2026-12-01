@@ -10,11 +10,7 @@ from brian.api.wiring import build_engine
 from brian.core.engine import Engine
 from brian.external.description import describe
 
-INSTRUCTIONS = (
-    "Brian is your long-term memory across conversations. "
-    "Remember what is worth keeping: facts about the user, their preferences and decisions, "
-    "and what you did for them. Recall before answering anything that may depend on earlier work."
-)
+INSTRUCTIONS = Path(__file__).with_name("instructions.md").read_text()
 
 REMEMBER = (
     "Remember one plain statement worth keeping across conversations, "
