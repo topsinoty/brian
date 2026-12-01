@@ -2,6 +2,11 @@
 
 from typing import Protocol
 
+from brian.model.information import Information
+
+
+class Store(Protocol):
+    """Store and return experiences and information in a chosen form."""
 
 class Store[Information](Protocol):
     """Store and return information in a chosen form.

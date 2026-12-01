@@ -2,12 +2,11 @@
 
 from typing import Protocol
 
+from brian.model.information import Information
 
-class Relayer[Information](Protocol):
-    """Deliver information through a chosen channel.
 
-    ``Information`` is the type of content passed to the recipient.
-    """
+class Relayer(Protocol):
+    """Deliver information through a chosen channel."""
 
     def relay(self, information: Information) -> None:
         """

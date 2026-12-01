@@ -1,21 +1,30 @@
-"""Protocol for interpreting data into information."""
+"""Protocol for interpreting data."""
 
 from typing import Protocol
 
 
-class Interpreter[Data, Information](Protocol):
-    """Interpret data to produce information.
+class Interpreter[Data, Interpretation](Protocol):
+    """Interpret data to produce an interpretation of it.
 
-    ``Data`` is the encountered input; ``Information`` is that data
-    interpreted within a context. Any implementation (rules, a model, a
-    person) may be plugged in.
+    ``Data`` is the encountered input; ``Interpretation`` is what is
+    understood from it. Any implementation (rules, a model, a person) may
+    be plugged in.
     """
 
-    def interpret(self, data: Data) -> Information:
+    @property
+    def name(self) -> str:
         """
-        Interpret data into information.
+        Identify the interpreter, so what it produced can be traced back to it.
+
+        :return: The interpreter's name.
+        """
+        ...
+
+    def interpret(self, data: Data) -> Interpretation:
+        """
+        Interpret data.
 
         :param data: Data to interpret.
-        :return: The interpreted information.
+        :return: What is understood from the data.
         """
         ...

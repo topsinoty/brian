@@ -7,10 +7,10 @@ from brian.protocol.store import Store
 
 
 @dataclass(frozen=True)
-class SimpleRetriever[DataRepr, Information](Retriever[DataRepr, Information]):
-    relayer: Relayer[Information]
-    store: Store[Information]
-    reviewer: Reviewer[DataRepr, Information]
+class SimpleRetriever[DataRepr](Retriever[DataRepr]):
+    relayer: Relayer
+    store: Store
+    reviewer: Reviewer
 
     def retrieve(self, query: DataRepr):
         for data in self.store.fetch():

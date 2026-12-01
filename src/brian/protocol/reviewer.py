@@ -2,19 +2,20 @@
 
 from typing import Protocol
 
+from brian.model.information import Information
 
-class Reviewer[Data, Information](Protocol):
+
+class Reviewer[Data](Protocol):
     """Check data before remembering and review information before relaying.
 
-    ``Data`` is the input to validation; ``Information`` is the content
-    examined before it is relayed. They may be different types.
+    ``Data`` is the input to validation.
     """
 
     def validate(self, data: Data) -> bool:
         """
-        Decide whether data may proceed to be remembered.
+        Decide whether data needs to be interpreted into new information.
 
-        :param data: Data to check before remembering.
+        :param data: Data to check before interpreting.
         :return: True if it passes validation, otherwise False.
         """
         ...

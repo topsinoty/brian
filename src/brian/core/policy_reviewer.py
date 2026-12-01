@@ -4,13 +4,13 @@ from typing import Callable
 from brian.model.information import Information
 from brian.protocol.reviewer import Reviewer
 
-type Policy = Callable[[str], bool]
+type Policy[Subject] = Callable[[Subject], bool]
 
 
 @dataclass(frozen=True)
-class PolicyReviewer[Data, Information](Reviewer[Data, Information]):
-    data_policy: dict[str, Policy] = field(default_factory=dict)
-    information_policy: dict[str, Policy] = field(default_factory=dict)
+class PolicyReviewer[Data](Reviewer[Data]):
+    data_policy: dict[str, Policy[Data]] = field(default_factory=dict)
+    information_policy: dict[str, Policy[Information]] = field(default_factory=dict)
 
     def validate(self, data: Data) -> bool:
         for fn in self.data_policy.values():

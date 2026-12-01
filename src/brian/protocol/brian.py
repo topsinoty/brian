@@ -2,13 +2,14 @@
 
 from typing import Protocol
 
+from brian.model.information import Information
 
-class Brian[Data, DataRepr, Information](Protocol):
+
+class Brian[Data, DataRepr](Protocol):
     """Receive data and retrieve information from memory.
 
     ``Data`` is the type of input to receive. ``DataRepr`` is the type used
-    to express a retrieval request. ``Information`` is the type returned by
-    retrieval. These types may differ.
+    to express a retrieval request. These types may differ.
     """
 
     def receive(self, *data: Data) -> None:
