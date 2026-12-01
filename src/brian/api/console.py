@@ -1,7 +1,9 @@
+from pathlib import Path
+
 from brian.core.client_interpreter import ClientInterpreter
 from brian.external.command_client import CommandClient
 from brian.external.console_relayer import ConsoleRelayer
-from brian.external.memory_store import MemoryStore
+from brian.external.file_store import FileStore
 from brian.core.policy_reviewer import PolicyReviewer
 from brian.core.simple_rememberer import SimpleRememberer
 from brian.core.simple_retriever import SimpleRetriever
@@ -15,7 +17,7 @@ def no_dupes(storage: Store):
 
 def main():
     relayer = ConsoleRelayer()
-    store = MemoryStore()
+    store = FileStore(Path("memory.jsonl"))
 
     client = CommandClient(
         (

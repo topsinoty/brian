@@ -257,3 +257,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Brian memory
+memory.jsonl
