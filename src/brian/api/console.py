@@ -1,4 +1,6 @@
 from pathlib import Path
+from queue import Queue
+from threading import Thread
 
 from brian.external.command_client import CommandClient
 from brian.external.console_relayer import ConsoleRelayer
@@ -18,6 +20,22 @@ from brian.external.codec.json.relations import JsonRelationsCodec
 from brian.external.codec.json.relationship import JsonRelationshipCodec
 from brian.external.codec.json.text import JsonTextCodec
 from brian.core.engine import Engine
+
+
+def work(engine: Engine[str], relayer: ConsoleRelayer, pending: Queue[str]) -> None:
+    while True:
+        line = pending.get()
+
+        try:
+            if line.endswith("?"):
+                relayer.relay(engine.retrieve(line))
+            else:
+                engine.receive(line)
+                print(f"remembered: {line}")
+        except Exception as error:
+            print(f"could not handle {line!r}: {error}")
+
+        pending.task_done()
 
 
 def main():
@@ -60,6 +78,10 @@ def main():
         matcher=matcher,
     )
 
+    pending: Queue[str] = Queue()
+    worker = Thread(target=work, args=(engine, relayer, pending), daemon=True)
+    worker.start()
+
     print("Tell Brian something, or ask with a question mark. An empty line ends.")
 
     try:
@@ -69,15 +91,14 @@ def main():
             if not line:
                 break
 
-            if line.endswith("?"):
-                print("recalling...")
-                relayer.relay(engine.retrieve(line))
-            else:
-                print("remembering...")
-                engine.receive(line)
+            pending.put(line)
     except (EOFError, KeyboardInterrupt):
         print()
 
+    try:
+        pending.join()
+    except KeyboardInterrupt:
+        print()
 
 if __name__ == '__main__':
     main()
