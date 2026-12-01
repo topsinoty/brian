@@ -16,7 +16,6 @@ from brian.external.codec.json.relations import JsonRelationsCodec
 from brian.external.codec.json.relationship import JsonRelationshipCodec
 from brian.external.codec.json.text import JsonTextCodec
 from brian.core.engine import Engine
-from brian.core.simple_retriever import SimpleRetriever
 
 
 def main():
@@ -48,7 +47,6 @@ def main():
         reasoner=reasoner,
         relater=relater,
     )
-    retriever = SimpleRetriever(relayer, information, reviewer)
 
     engine.receive(
         "John lives in Tallinn",
@@ -57,7 +55,7 @@ def main():
         "John moved from Tallinn to Helsinki",
     )
 
-    retriever.retrieve("Tallinn")
+    relayer.relay(engine.retrieve("Where does John live?"))
 
 
 if __name__ == '__main__':

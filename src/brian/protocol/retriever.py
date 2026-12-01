@@ -1,21 +1,21 @@
-"""Protocol for retrieving information from memory."""
+"""Protocol for retrieving what is relevant from memory."""
 
 from typing import Protocol
 
-from brian.model.information import Information
+from brian.model.recollection import Recollection
 
 
 class Retriever[Query](Protocol):
-    """Find information relevant to a retrieval request.
+    """Recall what is relevant to a retrieval request.
 
     ``Query`` is the type of request.
     """
 
-    def retrieve(self, query: Query) -> Information:
+    def retrieve(self, query: Query) -> Recollection:
         """
-        Return information relevant to the request.
+        Recall what is relevant to the request.
 
         :param query: Request used to guide retrieval.
-        :return: Retrieved information.
+        :return: What is relevant, with its basis.
         """
         ...

@@ -1,3 +1,4 @@
+
 from uuid import NAMESPACE_OID, uuid5
 
 from brian.model.relation import Relation

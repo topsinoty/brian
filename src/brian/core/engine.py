@@ -10,11 +10,12 @@ from brian.model.information import Information
 from brian.model.knowledge import Knowledge
 from brian.model.meaning import Meaning
 from brian.model.premises import Premises
+from brian.model.recollection import Recollection
 from brian.model.relation import Relation
 from brian.model.relationship import Relationship
 from brian.model.request import Request
+from brian.protocol.brian import Brian
 from brian.protocol.client import Client
-from brian.protocol.receiver import Receiver
 from brian.protocol.record import Derived
 from brian.protocol.reviewer import Reviewer
 from brian.protocol.store import Store
@@ -30,7 +31,7 @@ def is_blank(text: str) -> bool:
 
 
 @dataclass(frozen=True)
-class Engine[Data](Receiver[Data]):
+class Engine[Data](Brian[Data, str]):
     source: str
     experiences: Store[Experience[Data]]
     information: Store[Information]
@@ -63,6 +64,58 @@ class Engine[Data](Receiver[Data]):
                 encountered_at=datetime.now(UTC).isoformat(),
             )
             self._remember(experience)
+
+    def retrieve(self, query: str) -> Recollection:
+        named = self._named(query)
+        relationships = self._touching(named)
+        entities = self._reach(named, relationships)
+        connections = self._connections_of(entities, relationships)
+        information = self._recall_information(connections)
+        knowledge = self._recall_knowledge(connections)
+        return Recollection(entities, relationships, information, knowledge)
+
+    def _named(self, query: str) -> tuple[Entity, ...]:
+        words = query.lower()
+        known = self.entities.fetch().values()
+        return tuple(entity for entity in known if entity.name.lower() in words)
+
+    def _touching(self, entities: tuple[Entity, ...]) -> tuple[Relationship, ...]:
+        ids = tuple(entity.id for entity in entities)
+        known = self.relationships.fetch().values()
+        return tuple(each for each in known if each.subject in ids or each.target in ids)
+
+    def _reach(self, named: tuple[Entity, ...], relationships: tuple[Relationship, ...]) -> tuple[Entity, ...]:
+        ids = tuple(entity.id for entity in named)
+
+        for relationship in relationships:
+            ids = append(ids, (relationship.subject, relationship.target))
+
+        known = self.entities.fetch()
+        return tuple(known[i] for i in ids if i in known)
+
+    def _connections_of(
+        self,
+        entities: tuple[Entity, ...],
+        relationships: tuple[Relationship, ...],
+    ) -> tuple[str, ...]:
+        connections: tuple[str, ...] = ()
+
+        for entity in entities:
+            connections = append(connections, entity.basis)
+
+        for relationship in relationships:
+            connections = append(connections, relationship.basis)
+
+        return connections
+
+    def _recall_information(self, connections: tuple[str, ...]) -> tuple[Information, ...]:
+        known = self.information.fetch()
+        recalled = tuple(known[i] for i in connections if i in known)
+        return tuple(each for each in recalled if self.reviewer.review(each))
+
+    def _recall_knowledge(self, connections: tuple[str, ...]) -> tuple[Knowledge, ...]:
+        known = self.knowledge.fetch()
+        return tuple(known[i] for i in connections if i in known)
 
     def _remember(self, experience: Experience[Data]) -> None:
         self.experiences.save(experience)

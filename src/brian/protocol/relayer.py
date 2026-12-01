@@ -1,18 +1,18 @@
-"""Protocol for delivering information to a recipient."""
+"""Protocol for conveying what was recalled to a recipient."""
 
 from typing import Protocol
 
-from brian.model.information import Information
+from brian.model.recollection import Recollection
 
 
 class Relayer(Protocol):
-    """Deliver information through a chosen channel."""
+    """Convey a recollection through a chosen channel."""
 
-    def relay(self, information: Information) -> None:
+    def relay(self, recollection: Recollection) -> None:
         """
-        Deliver reviewed information to its recipient.
+        Convey a reviewed recollection to its recipient.
 
-        :param information: Information to deliver.
+        :param recollection: What was recalled.
         :return: None.
         """
         ...

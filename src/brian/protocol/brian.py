@@ -2,11 +2,11 @@
 
 from typing import Protocol
 
-from brian.model.information import Information
+from brian.model.recollection import Recollection
 
 
 class Brian[Data, Query](Protocol):
-    """Receive data and retrieve information from memory.
+    """Receive data and recall what is relevant from memory.
 
     ``Data`` is the type of input to receive. ``Query`` is the type used
     to express a retrieval request. These types may differ.
@@ -21,11 +21,11 @@ class Brian[Data, Query](Protocol):
         """
         ...
 
-    def retrieve(self, query: Query) -> Information:
+    def retrieve(self, query: Query) -> Recollection:
         """
-        Retrieve information relevant to a request.
+        Recall what is relevant to a request.
 
         :param query: Request used to guide retrieval.
-        :return: Retrieved information.
+        :return: What is relevant, with its basis.
         """
         ...
