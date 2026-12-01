@@ -62,6 +62,7 @@ class Engine[Data](Brian[Data, str]):
     reasoner: Client[Request[Premises], tuple[Conclusion, ...]]
     relater: Client[Request[str], tuple[Relation, ...]]
     matcher: Client[Request[Lookup], tuple[Cue, ...]]
+    premise_limit: int = 10
     interpretation_task: str = (
         "Interpret the data within the context it is read in. "
         "Do not add anything the data does not support."
@@ -237,6 +238,10 @@ class Engine[Data](Brian[Data, str]):
         information = self._inform(meaning, experience)
         entities = self._relate(information.interpretation.statement, (information.id,), ())
         premises = self._premises(information, entities)
+
+        if not premises.related_information and not premises.related_knowledge:
+            return
+
         knowledge = self._reason(premises)
 
         for derived in knowledge:
@@ -342,9 +347,11 @@ class Engine[Data](Brian[Data, str]):
         connections: tuple[str, ...] = ()
 
         for entity in entities:
-            connections = append(connections, entity.basis)
+            others = tuple(i for i in entity.basis if i != information.id)
+            recent = others[-self.premise_limit:]
+            connections = append(connections, recent)
 
-        return tuple(i for i in connections if i != information.id)
+        return connections
 
     def _reason(self, premises: Premises) -> tuple[Knowledge, ...]:
         request = Request(task=self.reasoning_task, data=premises)
