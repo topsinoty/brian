@@ -1,9 +1,11 @@
 """Something information and knowledge are about."""
 
-from typing import NamedTuple
+from pydantic import Field
+
+from brian.model.derived_record import DerivedRecord
 
 
-class Entity(NamedTuple):
+class Entity(DerivedRecord):
     """A thing that information and knowledge are about.
 
     ``basis`` are the ids of the information and knowledge that mention
@@ -13,7 +15,6 @@ class Entity(NamedTuple):
     so it is found more directly over time.
     """
 
-    id: str
-    name: str
-    basis: tuple[str, ...]
-    cues: tuple[str, ...]
+    name: str = Field(description="what the entity is called")
+    basis: tuple[str, ...] = Field(description="ids of the information and knowledge that mention it")
+    cues: tuple[str, ...] = Field(description="words that bring it to mind besides its name")

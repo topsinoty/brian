@@ -1,17 +1,18 @@
 from pathlib import Path
 
 from brian.core.engine import Engine
-from brian.external.codec.json.conclusions import JsonConclusionsCodec
-from brian.external.codec.json.cues import JsonCuesCodec
-from brian.external.codec.json.entity import JsonEntityCodec
-from brian.external.codec.json.experience import JsonExperienceCodec
-from brian.external.codec.json.information import JsonInformationCodec
-from brian.external.codec.json.knowledge import JsonKnowledgeCodec
-from brian.external.codec.json.lookup import JsonLookupCodec
-from brian.external.codec.json.meaning import JsonMeaningCodec
-from brian.external.codec.json.premises import JsonPremisesCodec
-from brian.external.codec.json.relations import JsonRelationsCodec
-from brian.external.codec.json.relationship import JsonRelationshipCodec
+from brian.model.conclusions import Conclusions
+from brian.model.cues import Cues
+from brian.model.entity import Entity
+from brian.model.experience import Experience
+from brian.model.information import Information
+from brian.model.knowledge import Knowledge
+from brian.model.lookup import Lookup
+from brian.model.meaning import Meaning
+from brian.model.premises import Premises
+from brian.model.relations import Relations
+from brian.model.relationship import Relationship
+from brian.external.codec.json.model import JsonModelCodec
 from brian.external.codec.json.text import JsonTextCodec
 from brian.external.file_store import FileStore
 from brian.external.json_client import JsonClient
@@ -20,16 +21,17 @@ from brian.protocol.client import Client
 
 
 def build_engine(path: Path, source: str, model: Client[str, str]) -> Engine[str]:
-    experiences = FileStore(path, JsonExperienceCodec())
-    information = FileStore(path, JsonInformationCodec())
-    knowledge = FileStore(path, JsonKnowledgeCodec())
-    entities = FileStore(path, JsonEntityCodec())
-    relationships = FileStore(path, JsonRelationshipCodec())
+    experiences = FileStore(path, JsonModelCodec(Experience[str], "experience"))
+    information = FileStore(path, JsonModelCodec(Information, "information"))
+    knowledge = FileStore(path, JsonModelCodec(Knowledge, "knowledge"))
+    entities = FileStore(path, JsonModelCodec(Entity, "entity"))
+    relationships = FileStore(path, JsonModelCodec(Relationship, "relationship"))
 
-    interpreter = JsonClient(model, JsonTextCodec(), JsonMeaningCodec())
-    reasoner = JsonClient(model, JsonPremisesCodec(), JsonConclusionsCodec())
-    relater = JsonClient(model, JsonTextCodec(), JsonRelationsCodec())
-    matcher = JsonClient(model, JsonLookupCodec(), JsonCuesCodec())
+    text = JsonTextCodec()
+    interpreter = JsonClient(model, text, JsonModelCodec(Meaning, "meaning"))
+    reasoner = JsonClient(model, JsonModelCodec(Premises, "premises"), JsonModelCodec(Conclusions, "conclusions"))
+    relater = JsonClient(model, text, JsonModelCodec(Relations, "relations"))
+    matcher = JsonClient(model, JsonModelCodec(Lookup, "lookup"), JsonModelCodec(Cues, "cues"))
 
     reviewer = PolicyReviewer[str]()
 

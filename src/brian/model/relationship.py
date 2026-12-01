@@ -1,9 +1,11 @@
 """How entities relate."""
 
-from typing import NamedTuple
+from pydantic import Field
+
+from brian.model.derived_record import DerivedRecord
 
 
-class Relationship(NamedTuple):
+class Relationship(DerivedRecord):
     """A link of some kind from one entity to another.
 
     ``subject`` and ``target`` are entity ids. ``holds`` is when the link
@@ -11,9 +13,8 @@ class Relationship(NamedTuple):
     related from.
     """
 
-    id: str
-    subject: str
-    kind: str
-    target: str
-    holds: str
-    basis: tuple[str, ...]
+    subject: str = Field(description="id of the entity the relationship is from")
+    kind: str = Field(description="the relationship, in a few words")
+    target: str = Field(description="id of the entity the relationship is to")
+    holds: str = Field(description="when the relationship holds, or \"unspecified\"")
+    basis: tuple[str, ...] = Field(description="ids of the information and knowledge it was related from")

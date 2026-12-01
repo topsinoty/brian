@@ -36,7 +36,7 @@ class Derived(Record, Protocol):
         """
         ...
 
-    def _replace(self, *, basis: tuple[str, ...]) -> Self:
+    def rebased(self, basis: tuple[str, ...]) -> Self:
         """
         Copy the record with another basis.
 

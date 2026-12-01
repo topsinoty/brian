@@ -1,6 +1,6 @@
 """What Brian recalls for a request."""
 
-from typing import NamedTuple
+from pydantic import BaseModel, ConfigDict
 
 from brian.model.entity import Entity
 from brian.model.information import Information
@@ -8,7 +8,7 @@ from brian.model.knowledge import Knowledge
 from brian.model.relationship import Relationship
 
 
-class Recollection(NamedTuple):
+class Recollection(BaseModel):
     """What is relevant to a request, reached through relating.
 
     ``entities`` are the entities the request names and those directly
@@ -18,6 +18,8 @@ class Recollection(NamedTuple):
     that no longer hold: superseded information and knowledge, and
     relationships that rest only on them.
     """
+
+    model_config = ConfigDict(frozen=True)
 
     entities: tuple[Entity, ...]
     relationships: tuple[Relationship, ...]

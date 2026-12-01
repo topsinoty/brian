@@ -6,7 +6,8 @@ from uuid import uuid4
 
 from brian.core.identity import canonical, entity_id, information_id, knowledge_id, relationship_id, words_of
 from brian.model.conclusion import Conclusion
-from brian.model.cue import Cue
+from brian.model.conclusions import Conclusions
+from brian.model.cues import Cues
 from brian.model.entity import Entity
 from brian.model.experience import Experience
 from brian.model.information import Information
@@ -16,6 +17,7 @@ from brian.model.meaning import Meaning
 from brian.model.premises import Premises
 from brian.model.recollection import Recollection
 from brian.model.relation import Relation
+from brian.model.relations import Relations
 from brian.model.relationship import Relationship
 from brian.model.request import Request
 from brian.protocol.brian import Brian
@@ -55,10 +57,10 @@ class Engine[Data](Brian[Data, str]):
     relationships: Store[Relationship]
     reviewer: Reviewer[Data]
     interpreter: Client[Request[Data], Meaning]
-    reasoner: Client[Request[Premises], tuple[Conclusion, ...]]
-    relater: Client[Request[str], tuple[Relation, ...]]
-    matcher: Client[Request[Lookup], tuple[Cue, ...]]
-    identifier: Client[Request[Lookup], tuple[Cue, ...]]
+    reasoner: Client[Request[Premises], Conclusions]
+    relater: Client[Request[str], Relations]
+    matcher: Client[Request[Lookup], Cues]
+    identifier: Client[Request[Lookup], Cues]
     premise_limit: int = 10
     interpretation_task: str = (
         "Interpret the data within the context it is read in. "
@@ -107,7 +109,13 @@ class Engine[Data](Brian[Data, str]):
         information = self._recall_information(connections)
         knowledge = self._recall_knowledge(connections)
         outdated = self._outdated(relationships, information, knowledge)
-        return Recollection(entities, relationships, information, knowledge, outdated)
+        return Recollection(
+            entities=entities,
+            relationships=relationships,
+            information=information,
+            knowledge=knowledge,
+            outdated=outdated,
+        )
 
     def _cued(self, query: str) -> tuple[Entity, ...]:
         words = words_of(query)
@@ -141,7 +149,7 @@ class Engine[Data](Brian[Data, str]):
 
         lookup = Lookup(query=query, names=tuple(known))
         request = Request(task=self.matching_task, data=lookup)
-        cues = self.matcher.ask(request)
+        cues = self.matcher.ask(request).cues
         words = words_of(query)
         matched: list[Entity] = []
 
@@ -265,7 +273,7 @@ class Engine[Data](Brian[Data, str]):
             return False
 
         repeated = known[repeated_id]
-        repeat = repeated._replace(basis=(experience.id,))
+        repeat = repeated.rebased((experience.id,))
         self._integrate(self.information, repeat)
         return True
 
@@ -289,7 +297,7 @@ class Engine[Data](Brian[Data, str]):
         supersedes: tuple[str, ...],
     ) -> tuple[Entity, ...]:
         request = Request(task=self.relating_task, data=statement)
-        relations = self.relater.ask(request)
+        relations = self.relater.ask(request).relations
         entities: list[Entity] = []
 
         for relation in relations:
@@ -368,7 +376,7 @@ class Engine[Data](Brian[Data, str]):
         by_name = {entity.name: entity for entity in candidates}
         lookup = Lookup(query=name, names=tuple(by_name))
         request = Request(task=self.identifying_task, data=lookup)
-        answers = self.identifier.ask(request)
+        answers = self.identifier.ask(request).cues
         same = [by_name[answer.name] for answer in answers if answer.name in by_name]
         return tuple(same[:1])
 
@@ -418,7 +426,7 @@ class Engine[Data](Brian[Data, str]):
             if learned == latest.cues:
                 return latest
 
-            updated = latest._replace(cues=learned)
+            updated = latest.model_copy(update={"cues": learned})
             self.entities.save(updated)
             return updated
 
@@ -428,7 +436,11 @@ class Engine[Data](Brian[Data, str]):
         known_knowledge = self.knowledge.fetch()
         related_information = tuple(known_information[i] for i in connections if i in known_information)
         related_knowledge = tuple(known_knowledge[i] for i in connections if i in known_knowledge)
-        return Premises(information, related_information, related_knowledge)
+        return Premises(
+            information=information,
+            related_information=related_information,
+            related_knowledge=related_knowledge,
+        )
 
     def _connections(self, information: Information, entities: tuple[Entity, ...]) -> tuple[str, ...]:
         connections: tuple[str, ...] = ()
@@ -442,7 +454,7 @@ class Engine[Data](Brian[Data, str]):
 
     def _reason(self, premises: Premises) -> tuple[Knowledge, ...]:
         request = Request(task=self.reasoning_task, data=premises)
-        conclusions = self.reasoner.ask(request)
+        conclusions = self.reasoner.ask(request).conclusions
         given = self._given(premises)
         stated = self._stated(premises)
         knowledge: list[Knowledge] = []
@@ -505,7 +517,7 @@ class Engine[Data](Brian[Data, str]):
                 if basis == existing.basis:
                     return existing
 
-                record = existing._replace(basis=basis)
+                record = existing.rebased(basis)
 
             store.save(record)
             return record

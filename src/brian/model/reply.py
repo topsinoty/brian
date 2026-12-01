@@ -1,15 +1,12 @@
 """An agent's answer to a request Brian asked."""
 
-from dataclasses import dataclass
+from pydantic import BaseModel, ConfigDict, Field
 
 
-@dataclass(frozen=True)
-class Reply:
-    """The answer, and the conversation it belongs to.
+class Reply(BaseModel):
+    """The answer, and the conversation it belongs to."""
 
-    ``conversation`` identifies the conversation Brian asked in;
-    ``answer`` is the agent's answer to the request.
-    """
+    model_config = ConfigDict(frozen=True)
 
-    conversation: str
-    answer: str
+    conversation: str = Field(description="the conversation id Brian named")
+    answer: str = Field(description="only the JSON object Brian asked for")
