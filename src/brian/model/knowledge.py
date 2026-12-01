@@ -1,19 +1,19 @@
-"""What Brian establishes from information."""
+"""What Brian establishes from information and existing knowledge."""
 
 from typing import NamedTuple
 
 
-class Knowledge[Content](NamedTuple):
-    """What was established from information, with its basis and reasoning.
+class Knowledge(NamedTuple):
+    """A statement derived from information and existing knowledge.
 
-    ``Content`` is what was established. ``basis`` are the ids of the
-    information it was established from; information that establishes it
-    again is appended. ``reasoning`` is why it was established, and
-    ``reasoner`` is who established it, keeping both open to evaluation.
+    ``basis`` are the ids of the information and knowledge it was derived
+    from; what derives it again is appended. ``reasoning`` is why it was
+    derived, and ``reasoner`` is who derived it, keeping both open to
+    evaluation.
     """
 
     id: str
-    content: Content
+    statement: str
     basis: tuple[str, ...]
     reasoning: str
     reasoner: str

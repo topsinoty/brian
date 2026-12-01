@@ -5,49 +5,52 @@ from brian.protocol.codec import Codec
 
 
 @dataclass(frozen=True)
-class JsonConclusionsCodec[Content](Codec[tuple[Conclusion[Content], ...], dict]):
-    content_codec: Codec[Content, dict]
+class JsonConclusionsCodec(Codec[tuple[Conclusion, ...]]):
     name = "conclusions"
-
-    @property
-    def encoding(self) -> dict:
-        return {
-            "type": "object",
-            "properties": {
-                "conclusions": {
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "properties": {
-                            "content": self.content_codec.encoding,
-                            "reasoning": {"type": "string", "description": "why it is concluded"},
+    encoding = {
+        "type": "object",
+        "properties": {
+            "conclusions": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "statement": {"type": "string", "description": "what is concluded, in one plain sentence"},
+                        "basis": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "description": "ids of the information and knowledge it rests on",
                         },
-                        "required": ["content", "reasoning"],
+                        "reasoning": {"type": "string", "description": "why it is concluded"},
                     },
-                    "description": "what is concluded; empty if nothing is",
+                    "required": ["statement", "basis", "reasoning"],
                 },
+                "description": "what is concluded; empty if nothing is",
             },
-            "required": ["conclusions"],
-        }
+        },
+        "required": ["conclusions"],
+    }
 
-    def encode(self, record: tuple[Conclusion[Content], ...]) -> dict:
+    def encode(self, record: tuple[Conclusion, ...]) -> dict:
         conclusions = []
 
         for conclusion in record:
             conclusions.append({
-                "content": self.content_codec.encode(conclusion.content),
+                "statement": conclusion.statement,
+                "basis": list(conclusion.basis),
                 "reasoning": conclusion.reasoning,
             })
 
         return {"conclusions": conclusions}
 
-    def decode(self, encoded: dict) -> tuple[Conclusion[Content], ...]:
+    def decode(self, encoded: dict) -> tuple[Conclusion, ...]:
         conclusions = []
 
         for conclusion in encoded["conclusions"]:
             conclusions.append(
                 Conclusion(
-                    content=self.content_codec.decode(conclusion["content"]),
+                    statement=conclusion["statement"],
+                    basis=tuple(conclusion["basis"]),
                     reasoning=conclusion["reasoning"],
                 )
             )

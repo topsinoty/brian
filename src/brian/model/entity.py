@@ -1,15 +1,16 @@
-"""Something knowledge is about."""
+"""Something information and knowledge are about."""
 
 from typing import NamedTuple
 
 
 class Entity(NamedTuple):
-    """A thing that knowledge is about.
+    """A thing that information and knowledge are about.
 
-    ``knowledge`` are the ids of the knowledge about it. Each new piece of
-    knowledge is appended, so the entity collects what is known about it.
+    ``basis`` are the ids of the information and knowledge that mention
+    it. Each new mention is appended, so the entity collects what is known
+    about it.
     """
 
     id: str
     name: str
-    knowledge: tuple[str, ...]
+    basis: tuple[str, ...]

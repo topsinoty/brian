@@ -5,41 +5,37 @@ from brian.protocol.codec import Codec
 
 
 @dataclass(frozen=True)
-class JsonKnowledgeCodec[Content](Codec[Knowledge[Content], dict]):
-    content_codec: Codec[Content, dict]
+class JsonKnowledgeCodec(Codec[Knowledge]):
     name = "knowledge"
-
-    @property
-    def encoding(self) -> dict:
-        return {
-            "type": "object",
-            "properties": {
-                "id": {"type": "string"},
-                "content": self.content_codec.encoding,
-                "basis": {
-                    "type": "array",
-                    "items": {"type": "string"},
-                    "description": "ids of the information it was established from",
-                },
-                "reasoning": {"type": "string", "description": "why it was established"},
-                "reasoner": {"type": "string"},
+    encoding = {
+        "type": "object",
+        "properties": {
+            "id": {"type": "string"},
+            "statement": {"type": "string", "description": "what is known, in one plain sentence"},
+            "basis": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "ids of the information and knowledge it was derived from",
             },
-            "required": ["id", "content", "basis", "reasoning", "reasoner"],
-        }
+            "reasoning": {"type": "string", "description": "why it was derived"},
+            "reasoner": {"type": "string"},
+        },
+        "required": ["id", "statement", "basis", "reasoning", "reasoner"],
+    }
 
-    def encode(self, record: Knowledge[Content]) -> dict:
+    def encode(self, record: Knowledge) -> dict:
         return {
             "id": record.id,
-            "content": self.content_codec.encode(record.content),
+            "statement": record.statement,
             "basis": list(record.basis),
             "reasoning": record.reasoning,
             "reasoner": record.reasoner,
         }
 
-    def decode(self, encoded: dict) -> Knowledge[Content]:
+    def decode(self, encoded: dict) -> Knowledge:
         return Knowledge(
             id=encoded["id"],
-            content=self.content_codec.decode(encoded["content"]),
+            statement=encoded["statement"],
             basis=tuple(encoded["basis"]),
             reasoning=encoded["reasoning"],
             reasoner=encoded["reasoner"],

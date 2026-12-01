@@ -5,32 +5,32 @@ from brian.protocol.codec import Codec
 
 
 @dataclass(frozen=True)
-class JsonEntityCodec(Codec[Entity, dict]):
+class JsonEntityCodec(Codec[Entity]):
     name = "entity"
     encoding = {
         "type": "object",
         "properties": {
             "id": {"type": "string"},
             "name": {"type": "string", "description": "what the entity is called"},
-            "knowledge": {
+            "basis": {
                 "type": "array",
                 "items": {"type": "string"},
-                "description": "ids of the knowledge about it",
+                "description": "ids of the information and knowledge that mention it",
             },
         },
-        "required": ["id", "name", "knowledge"],
+        "required": ["id", "name", "basis"],
     }
 
     def encode(self, record: Entity) -> dict:
         return {
             "id": record.id,
             "name": record.name,
-            "knowledge": list(record.knowledge),
+            "basis": list(record.basis),
         }
 
     def decode(self, encoded: dict) -> Entity:
         return Entity(
             id=encoded["id"],
             name=encoded["name"],
-            knowledge=tuple(encoded["knowledge"]),
+            basis=tuple(encoded["basis"]),
         )

@@ -3,11 +3,12 @@
 from typing import NamedTuple
 
 
-class Conclusion[Content](NamedTuple):
-    """Something concluded and why.
+class Conclusion(NamedTuple):
+    """Something concluded, what it rests on, and why.
 
-    ``Content`` is what was concluded; ``reasoning`` is why.
+    ``basis`` are the ids of the information and knowledge it rests on.
     """
 
-    content: Content
+    statement: str
+    basis: tuple[str, ...]
     reasoning: str
