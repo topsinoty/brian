@@ -3,6 +3,7 @@ from pathlib import Path
 
 from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions, RevocationOptions
 from mcp.server.mcpserver import MCPServer
+from pydantic import AnyHttpUrl
 
 from brian.api.mcp.answer import AnswerEndpoint
 from brian.api.mcp.recall import RecallEndpoint
@@ -37,13 +38,12 @@ def github_authorization(url: str) -> GithubAuthorization:
 
 
 def auth_settings(url: str) -> AuthSettings:
-    settings = {
-        "issuer_url": url,
-        "resource_server_url": f"{url}/mcp",
-        "client_registration_options": ClientRegistrationOptions(enabled=True),
-        "revocation_options": RevocationOptions(enabled=True),
-    }
-    return AuthSettings.model_validate(settings)
+    return AuthSettings(
+        issuer_url=AnyHttpUrl(url),
+        resource_server_url=AnyHttpUrl(f"{url}/mcp"),
+        client_registration_options=ClientRegistrationOptions(enabled=True),
+        revocation_options=RevocationOptions(enabled=True),
+    )
 
 
 def main() -> None:

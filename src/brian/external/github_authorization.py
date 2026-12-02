@@ -127,11 +127,10 @@ class GithubAuthorization(Authenticator[str]):
         if access is None:
             return False
 
-        if access.expires_at is not None and access.expires_at < time.time():
-            self._access.pop(credential, None)
-            return False
+        if access.expires_at is None:
+            return True
 
-        return True
+        return access.expires_at > time.time()
 
     async def load_access_token(self, token: str) -> AccessToken | None:
         if not self.authenticate(token):

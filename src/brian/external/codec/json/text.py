@@ -14,7 +14,10 @@ class JsonTextCodec(Codec[str]):
         return {
             "type": "object",
             "properties": {
-                "text": {"type": "string", "description": "the text as it was encountered"},
+                "text": {
+                    "type": "string",
+                    "description": "the text as it was encountered"
+                },
             },
             "required": ["text"],
         }
