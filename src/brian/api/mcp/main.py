@@ -1,5 +1,7 @@
 import os
+import shlex
 from pathlib import Path
+from threading import Thread
 
 from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions, RevocationOptions
 from mcp.server.mcpserver import MCPServer
@@ -7,11 +9,14 @@ from pydantic import AnyHttpUrl
 
 from brian.api.mcp.answer import AnswerEndpoint
 from brian.api.mcp.recall import RecallEndpoint
+from brian.api.mcp.relearn import RelearnEndpoint
 from brian.api.mcp.remember import RememberEndpoint
 from brian.api.mcp.server import McpServer
 from brian.api.mcp.turn_presenter import TurnPresenter
-from brian.api.wiring import build_engine
+from brian.api.wiring import build_engine, with_model
+from brian.core.engine import Engine
 from brian.external.agent_client import AgentClient
+from brian.external.command_client import CommandClient
 from brian.external.github_authorization import GithubAuthorization
 from brian.external.recollection_presenter import RecollectionPresenter
 from brian.external.text_error_handler import TextErrorHandler
@@ -46,6 +51,19 @@ def auth_settings(url: str) -> AuthSettings:
     )
 
 
+def sleep(engine: Engine[str]) -> None:
+    command = os.environ.get("BRIAN_SLEEP_COMMAND", "")
+
+    if not command:
+        return
+
+    model = CommandClient(tuple(shlex.split(command)))
+    sleeper = with_model(engine, "sleep", model)
+    interval = float(os.environ.get("BRIAN_SLEEP_INTERVAL", "600"))
+    thread = Thread(target=sleeper.sleep, args=(interval, engine.premise_limit), daemon=True)
+    thread.start()
+
+
 def main() -> None:
     url = os.environ["BRIAN_URL"]
     path = memory_path()
@@ -63,6 +81,7 @@ def main() -> None:
         recollection_presenter=RecollectionPresenter(),
     )
     answer = AnswerEndpoint(agent=agent, turn_presenter=turn_presenter)
+    relearn = RelearnEndpoint(brian=engine, agent=agent, turn_presenter=turn_presenter)
 
     authorization = github_authorization(url)
     server = MCPServer(
@@ -75,6 +94,8 @@ def main() -> None:
     server.add_tool(remember.handle, name=remember.name, description=remember.description)
     server.add_tool(recall.handle, name=recall.name, description=recall.description)
     server.add_tool(answer.handle, name=answer.name, description=answer.description)
+    server.add_tool(relearn.handle, name=relearn.name, description=relearn.description)
+    sleep(engine)
 
     host = os.environ.get("BRIAN_HOST", "127.0.0.1")
     port = int(os.environ.get("BRIAN_PORT", "7337"))

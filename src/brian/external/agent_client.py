@@ -32,7 +32,7 @@ class AgentClient(Client[str, str]):
         self._turns[conversation].put(turn)
         return self._replies[conversation].get(timeout=self.reply_timeout)
 
-    def start(self, work: Callable[[str], str], data: str) -> Turn:
+    def start[Data](self, work: Callable[[Data], str], data: Data) -> Turn:
         conversation = uuid4().hex[:8]
         self._turns[conversation] = Queue()
         self._replies[conversation] = Queue()
@@ -48,7 +48,7 @@ class AgentClient(Client[str, str]):
         self._replies[conversation].put(answer)
         return self._next(conversation)
 
-    def _run(self, conversation: str, work: Callable[[str], str], data: str) -> None:
+    def _run[Data](self, conversation: str, work: Callable[[Data], str], data: Data) -> None:
         self._conversation.set(conversation)
 
         try:

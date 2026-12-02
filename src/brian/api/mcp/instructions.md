@@ -1,10 +1,11 @@
 # Brian
 
-Brian is the user's long-term memory across conversations and agents. It has three tools:
+Brian is the user's long-term memory across conversations and agents. It has four tools:
 
 - `recall(question)`: returns relationships, information, and knowledge, marking what is outdated and what replaced it.
 - `remember(statement)`: keeps one statement. Brian decides what it means and how it relates to what it knows, and asks you to do that work.
-- `answer(reply)`: answers a request Brian asked during `remember` or `recall`.
+- `answer(reply)`: answers a request Brian asked during `remember`, `recall`, or `relearn`.
+- `relearn(limit)`: has Brian reconsider what it holds where what surrounds it has changed. Call it when the user asks Brian to review its memory, or after correcting several facts.
 
 ## When Brian asks
 

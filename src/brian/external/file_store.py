@@ -8,6 +8,23 @@ from brian.protocol.record import Record
 from brian.protocol.store import Store
 
 
+def compact(path: Path) -> None:
+    if not path.exists():
+        return
+
+    with path.open() as file:
+        rows = [json.loads(line) for line in file]
+
+    latest = {(row["kind"], row["record"]["id"]): row for row in rows}
+    compacted = path.with_suffix(".compacting")
+
+    with compacted.open("w") as file:
+        for row in latest.values():
+            file.write(json.dumps(row) + "\n")
+
+    compacted.replace(path)
+
+
 @dataclass(frozen=True)
 class FileStore[Item: Record](Store[Item]):
     path: Path

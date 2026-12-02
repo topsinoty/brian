@@ -1,3 +1,4 @@
+import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from difflib import get_close_matches
@@ -70,6 +71,9 @@ class Engine[Data](Brian[Data, str]):
         "Derive knowledge from the premises: what follows from them, not what they already state. "
         "Cite in basis the ids of the information and knowledge each conclusion rests on. "
         "Cite in supersedes the ids of any given information or knowledge the conclusion shows no longer holds. "
+        "If a given knowledge statement still holds, conclude it again with exactly the same statement. "
+        "Only where something given was already wrong when it was produced, not where the world has since changed, "
+        "you may also conclude what that mistake teaches about the interpreter or reasoner that produced it, naming it. "
         "Do not add anything the premises do not support."
     )
     relating_task: str = (
@@ -85,7 +89,8 @@ class Engine[Data](Brian[Data, str]):
         "Say which of the given names, if any, is the same thing as the query, not merely related to it. "
         "Name only an entity from the given names, and only if it is the same thing."
     )
-    _merging: Lock = field(default_factory=Lock, init=False, repr=False)
+    merging: Lock = field(default_factory=Lock, repr=False)
+    _considered: dict[str, tuple[str, ...]] = field(default_factory=dict, init=False, repr=False)
 
     def receive(self, *data: Data) -> None:
         for item in data:
@@ -119,29 +124,33 @@ class Engine[Data](Brian[Data, str]):
             unsupported=unsupported,
         )
 
+    def relearn(self, limit: int) -> int:
+        entities = tuple(self.entities.fetch().values())
+        reconsidered = 0
+
+        for information in self.information.fetch().values():
+            if reconsidered >= limit:
+                break
+
+            mentioned = tuple(entity for entity in entities if information.id in entity.basis)
+
+            if self._considered.get(information.id) == self._surroundings(information, mentioned):
+                continue
+
+            if self._reconsider(information, mentioned):
+                reconsidered += 1
+
+        return reconsidered
+
+    def sleep(self, interval: float, limit: int) -> None:
+        while True:
+            time.sleep(interval)
+            self.relearn(limit)
+
     def _cued(self, query: str) -> tuple[Entity, ...]:
         words = words_of(query)
         known = self.entities.fetch().values()
         return tuple(entity for entity in known if self._brings_to_mind(entity, words))
-
-    def _brings_to_mind(self, entity: Entity, words: tuple[str, ...]) -> bool:
-        terms = (entity.name,) + entity.cues
-        distinctive: tuple[str, ...] = ()
-
-        for term in terms:
-            term_words = words_of(term)
-            present = [word for word in term_words if word in words]
-
-            if term_words and len(present) == len(term_words):
-                return True
-
-            distinctive = distinctive + tuple(word for word in term_words if len(word) > 2)
-
-        for word in words:
-            if get_close_matches(word, distinctive, n=1, cutoff=0.85):
-                return True
-
-        return False
 
     def _match(self, query: str) -> tuple[Entity, ...]:
         known = {entity.name: entity for entity in self.entities.fetch().values()}
@@ -179,21 +188,6 @@ class Engine[Data](Brian[Data, str]):
         known = self.entities.fetch()
         return tuple(known[i] for i in ids if i in known)
 
-    def _connections_of(
-        self,
-        entities: tuple[Entity, ...],
-        relationships: tuple[Relationship, ...],
-    ) -> tuple[str, ...]:
-        connections: tuple[str, ...] = ()
-
-        for entity in entities:
-            connections = append(connections, entity.basis)
-
-        for relationship in relationships:
-            connections = append(connections, relationship.basis)
-
-        return connections
-
     def _recall_information(self, connections: tuple[str, ...]) -> tuple[Information, ...]:
         known = self.information.fetch()
         recalled = tuple(known[i] for i in connections if i in known)
@@ -205,11 +199,6 @@ class Engine[Data](Brian[Data, str]):
         derived = tuple(each for each in known.values() if self._derived_from(each, connections))
         recalled = connected + tuple(each for each in derived if each not in connected)
         return recalled
-
-    def _derived_from(self, knowledge: Knowledge, connections: tuple[str, ...]) -> bool:
-        cited = knowledge.basis + knowledge.supersedes
-        shared = [i for i in cited if i in connections]
-        return bool(shared)
 
     def _outdated(self, information: tuple[Information, ...], knowledge: tuple[Knowledge, ...]) -> tuple[str, ...]:
         superseded = self._superseded()
@@ -231,10 +220,6 @@ class Engine[Data](Brian[Data, str]):
 
         return superseded
 
-    def _rests_only_on(self, relationship: Relationship, superseded: tuple[str, ...]) -> bool:
-        still_holding = [i for i in relationship.basis if i not in superseded]
-        return not still_holding
-
     def _remember(self, experience: Experience[Data]) -> None:
         self.experiences.save(experience)
 
@@ -251,15 +236,7 @@ class Engine[Data](Brian[Data, str]):
 
         information = self._inform(meaning, experience)
         entities = self._relate(information.interpretation.statement, (information.id,), ())
-        premises = self._premises(information, entities)
-
-        if not premises.related_information and not premises.related_knowledge:
-            return
-
-        knowledge = self._reason(premises)
-
-        for derived in knowledge:
-            self._relate(derived.statement, (derived.id,), derived.supersedes)
+        self._consider(information, entities)
 
     def _repeat(self, experience: Experience[Data]) -> bool:
         repeated_id = information_id(experience.data)
@@ -351,18 +328,6 @@ class Engine[Data](Brian[Data, str]):
 
         return Entity(id=named, name=name, basis=(), cues=())
 
-    def _known_as(self, name: str, known: dict[str, Entity]) -> tuple[Entity, ...]:
-        forms = (canonical(name), " ".join(words_of(name)))
-        cued: list[Entity] = []
-
-        for entity in known.values():
-            matching = [form for form in forms if form in entity.cues]
-
-            if matching:
-                cued.append(entity)
-
-        return tuple(cued[:1])
-
     def _identify(self, name: str, known: dict[str, Entity]) -> tuple[Entity, ...]:
         candidates = self._candidates(name, known)
 
@@ -375,28 +340,6 @@ class Engine[Data](Brian[Data, str]):
         answers = self.identifier.ask(request).cues
         same = [by_name[answer.name] for answer in answers if answer.name in by_name]
         return tuple(same[:1])
-
-    def _candidates(self, name: str, known: dict[str, Entity]) -> tuple[Entity, ...]:
-        distinctive = [word for word in words_of(canonical(name)) if len(word) > 2]
-        candidates: list[Entity] = []
-
-        for entity in known.values():
-            terms = words_of(canonical(entity.name))
-
-            for cue in entity.cues:
-                terms = terms + words_of(canonical(cue))
-
-            shared = [word for word in distinctive if word in terms]
-
-            if shared:
-                candidates.append(entity)
-
-        return tuple(candidates)
-
-    def _accepts_relation(self, relation: Relation) -> bool:
-        names = (relation.subject, relation.kind, relation.target)
-        blanks = [name for name in names if is_blank(name)]
-        return not blanks
 
     def _mention(
         self,
@@ -415,7 +358,7 @@ class Engine[Data](Brian[Data, str]):
         return self._learn(integrated, mention.cues)
 
     def _learn(self, entity: Entity, cues: tuple[str, ...]) -> Entity:
-        with self._merging:
+        with self.merging:
             latest = self.entities.fetch()[entity.id]
             learned = append(latest.cues, cues)
 
@@ -426,8 +369,82 @@ class Engine[Data](Brian[Data, str]):
             self.entities.save(updated)
             return updated
 
+    def _reconsider(self, information: Information, entities: tuple[Entity, ...]) -> bool:
+        try:
+            self._consider(information, entities)
+        except Exception:
+            return False
+
+        return True
+
+    def _surroundings(self, information: Information, entities: tuple[Entity, ...]) -> tuple[str, ...]:
+        known = self.information.fetch()
+        related: tuple[str, ...] = ()
+
+        for entity in entities:
+            mentions = tuple(i for i in entity.basis if i in known and i != information.id)
+            related = append(related, mentions)
+
+        outdated = self._superseded()
+        gone = tuple(i for i in related if i in outdated)
+        return related + gone
+
+    def _consider(self, information: Information, entities: tuple[Entity, ...]) -> None:
+        surroundings = self._surroundings(information, entities)
+        premises = self._premises(information, entities)
+
+        if premises.related_information or premises.related_knowledge:
+            self._think(premises)
+
+        self._considered[information.id] = surroundings
+
+    def _think(self, premises: Premises) -> None:
+        knowledge = self._reason(premises)
+        superseded = self._superseded_by(knowledge)
+        dependents = self._dependents(superseded)
+
+        if dependents:
+            related = premises.related_knowledge + knowledge + dependents
+            reconsidering = Premises(
+                information=premises.information,
+                related_information=premises.related_information,
+                related_knowledge=tuple({each.id: each for each in related}.values()),
+            )
+            knowledge = knowledge + self._reason(reconsidering)
+
+        for derived in knowledge:
+            self._relate(derived.statement, (derived.id,), derived.supersedes)
+
+    def _dependents(self, superseded: tuple[str, ...]) -> tuple[Knowledge, ...]:
+        if not superseded:
+            return ()
+
+        outdated = self._superseded()
+        dependents: list[Knowledge] = []
+
+        for knowledge in self.knowledge.fetch().values():
+            resting = [i for i in knowledge.basis if i in superseded]
+
+            if resting and knowledge.id not in outdated:
+                dependents.append(knowledge)
+
+        return tuple(dependents[-self.premise_limit:])
+
+    def _lessons(self) -> tuple[str, ...]:
+        known = self.entities.fetch()
+        lessons: tuple[str, ...] = ()
+
+        for name in (self.interpreter.name, self.reasoner.name):
+            producer = known.get(entity_id(name))
+
+            if producer is not None:
+                lessons = append(lessons, producer.basis[-self.premise_limit:])
+
+        return lessons
+
     def _premises(self, information: Information, entities: tuple[Entity, ...]) -> Premises:
-        connections = self._connections(information, entities)
+        surrounding = append(self._connections(information, entities), self._lessons())
+        connections = tuple(i for i in surrounding if i != information.id)
         known_information = self.information.fetch()
         known_knowledge = self.knowledge.fetch()
         related_information = tuple(known_information[i] for i in connections if i in known_information)
@@ -471,6 +488,107 @@ class Engine[Data](Brian[Data, str]):
 
         return tuple(knowledge)
 
+    def _integrate[Item: Derived](self, store: Store[Item], record: Item) -> Item:
+        with self.merging:
+            known = store.fetch()
+
+            if record.id in known:
+                existing = known[record.id]
+                basis = append(existing.basis, record.basis)
+
+                if basis == existing.basis:
+                    return existing
+
+                record = existing.rebased(basis)
+
+            store.save(record)
+            return record
+
+    def _brings_to_mind(self, entity: Entity, words: tuple[str, ...]) -> bool:
+        terms = (entity.name,) + entity.cues
+        distinctive: tuple[str, ...] = ()
+
+        for term in terms:
+            term_words = words_of(term)
+            present = [word for word in term_words if word in words]
+
+            if term_words and len(present) == len(term_words):
+                return True
+
+            distinctive = distinctive + tuple(word for word in term_words if len(word) > 2)
+
+        for word in words:
+            if get_close_matches(word, distinctive, n=1, cutoff=0.85):
+                return True
+
+        return False
+
+    def _connections_of(
+        self,
+        entities: tuple[Entity, ...],
+        relationships: tuple[Relationship, ...],
+    ) -> tuple[str, ...]:
+        connections: tuple[str, ...] = ()
+
+        for entity in entities:
+            connections = append(connections, entity.basis)
+
+        for relationship in relationships:
+            connections = append(connections, relationship.basis)
+
+        return connections
+
+    def _derived_from(self, knowledge: Knowledge, connections: tuple[str, ...]) -> bool:
+        cited = knowledge.basis + knowledge.supersedes
+        shared = [i for i in cited if i in connections]
+        return bool(shared)
+
+    def _rests_only_on(self, relationship: Relationship, superseded: tuple[str, ...]) -> bool:
+        still_holding = [i for i in relationship.basis if i not in superseded]
+        return not still_holding
+
+    def _known_as(self, name: str, known: dict[str, Entity]) -> tuple[Entity, ...]:
+        forms = (canonical(name), " ".join(words_of(name)))
+        cued: list[Entity] = []
+
+        for entity in known.values():
+            matching = [form for form in forms if form in entity.cues]
+
+            if matching:
+                cued.append(entity)
+
+        return tuple(cued[:1])
+
+    def _candidates(self, name: str, known: dict[str, Entity]) -> tuple[Entity, ...]:
+        distinctive = [word for word in words_of(canonical(name)) if len(word) > 2]
+        candidates: list[Entity] = []
+
+        for entity in known.values():
+            terms = words_of(canonical(entity.name))
+
+            for cue in entity.cues:
+                terms = terms + words_of(canonical(cue))
+
+            shared = [word for word in distinctive if word in terms]
+
+            if shared:
+                candidates.append(entity)
+
+        return tuple(candidates)
+
+    def _accepts_relation(self, relation: Relation) -> bool:
+        names = (relation.subject, relation.kind, relation.target)
+        blanks = [name for name in names if is_blank(name)]
+        return not blanks
+
+    def _superseded_by(self, knowledge: tuple[Knowledge, ...]) -> tuple[str, ...]:
+        superseded: tuple[str, ...] = ()
+
+        for derived in knowledge:
+            superseded = append(superseded, derived.supersedes)
+
+        return superseded
+
     def _given(self, premises: Premises) -> tuple[str, ...]:
         information = (premises.information,) + premises.related_information
         information_ids = tuple(each.id for each in information)
@@ -479,9 +597,7 @@ class Engine[Data](Brian[Data, str]):
 
     def _stated(self, premises: Premises) -> tuple[str, ...]:
         information = (premises.information,) + premises.related_information
-        information_statements = tuple(each.interpretation.statement for each in information)
-        knowledge_statements = tuple(each.statement for each in premises.related_knowledge)
-        return information_statements + knowledge_statements
+        return tuple(each.interpretation.statement for each in information)
 
     def _accepts_conclusion(
         self,
@@ -498,22 +614,9 @@ class Engine[Data](Brian[Data, str]):
         if not conclusion.basis:
             return False
 
+        if knowledge_id(conclusion.statement) in conclusion.basis:
+            return False
+
         cited = conclusion.basis + conclusion.supersedes
         unknown = [i for i in cited if i not in given]
         return not unknown
-
-    def _integrate[Item: Derived](self, store: Store[Item], record: Item) -> Item:
-        with self._merging:
-            known = store.fetch()
-
-            if record.id in known:
-                existing = known[record.id]
-                basis = append(existing.basis, record.basis)
-
-                if basis == existing.basis:
-                    return existing
-
-                record = existing.rebased(basis)
-
-            store.save(record)
-            return record
