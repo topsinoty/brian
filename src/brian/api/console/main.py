@@ -1,9 +1,14 @@
+import getpass
 from pathlib import Path
 
+from brian.api.console.local_authenticator import LocalAuthenticator
+from brian.api.console.server import ConsoleServer
 from brian.api.console.session import ConsoleSession
 from brian.api.wiring import build_engine
 from brian.external.command_client import CommandClient
 from brian.external.console_relayer import ConsoleRelayer
+from brian.external.recollection_presenter import RecollectionPresenter
+from brian.external.text_error_handler import TextErrorHandler
 
 PI = (
     "pi", "-p",
@@ -18,23 +23,18 @@ def main():
     path = Path("memory.jsonl")
     pi = CommandClient(PI)
     engine = build_engine(path, "console", pi)
-    session = ConsoleSession(brian=engine, relayer=ConsoleRelayer())
 
-    print("Tell Brian something, or ask with a question mark. An empty line ends.")
+    relayer = ConsoleRelayer(presenter=RecollectionPresenter())
+    session = ConsoleSession(brian=engine, relayer=relayer)
 
-    try:
-        while True:
-            line = input("> ").strip()
-
-            if not line:
-                break
-
-            try:
-                session.receive(line)
-            except Exception as error:
-                print(f"could not handle {line!r}: {error}")
-    except (EOFError, KeyboardInterrupt):
-        print()
+    user = getpass.getuser()
+    server = ConsoleServer(
+        session=session,
+        authenticator=LocalAuthenticator(user=user),
+        error_handler=TextErrorHandler(),
+        caller=user,
+    )
+    server.serve()
 
 
 if __name__ == '__main__':

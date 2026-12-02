@@ -8,12 +8,16 @@ from mcp.server.auth.provider import (
     AccessToken,
     AuthorizationCode,
     AuthorizationParams,
+    IdentityAssertionParams,
     RefreshToken,
+    TokenError,
     construct_redirect_uri,
 )
 from mcp.shared.auth import OAuthClientInformationFull, OAuthToken
 from starlette.requests import Request
 from starlette.responses import PlainTextResponse, RedirectResponse, Response
+
+from brian.protocol.api.authenticator import Authenticator
 
 GITHUB_AUTHORIZE = "https://github.com/login/oauth/authorize"
 GITHUB_TOKEN = "https://github.com/login/oauth/access_token"
@@ -23,7 +27,7 @@ ACCESS_LIFETIME = 3600
 
 
 @dataclass(frozen=True)
-class GithubAuthorization:
+class GithubAuthorization(Authenticator[str]):
     url: str
     client_id: str
     client_secret: str
@@ -117,17 +121,31 @@ class GithubAuthorization:
         granted = scopes or refresh_token.scopes
         return self._issue(client.client_id, granted, refresh_token.resource)
 
-    async def load_access_token(self, token: str) -> AccessToken | None:
-        access = self._access.get(token)
+    def authenticate(self, credential: str) -> bool:
+        access = self._access.get(credential)
 
         if access is None:
-            return None
+            return False
 
         if access.expires_at is not None and access.expires_at < time.time():
-            self._access.pop(token, None)
+            self._access.pop(credential, None)
+            return False
+
+        return True
+
+    async def load_access_token(self, token: str) -> AccessToken | None:
+        if not self.authenticate(token):
             return None
 
-        return access
+        return self._access[token]
+
+    async def exchange_identity_assertion(
+        self, client: OAuthClientInformationFull, params: IdentityAssertionParams
+    ) -> OAuthToken:
+        raise TokenError(
+            error="unsupported_grant_type",
+            error_description="Brian signs in through GitHub, not through identity assertions",
+        )
 
     async def revoke_token(self, token: AccessToken | RefreshToken) -> None:
         self._access.pop(token.token, None)

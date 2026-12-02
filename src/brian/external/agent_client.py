@@ -6,6 +6,7 @@ from typing import Callable
 from uuid import uuid4
 
 from brian.model.turn import Turn
+from brian.protocol.api.error_handler import ErrorHandler
 from brian.protocol.client import Client
 
 
@@ -15,6 +16,7 @@ def conversation_var() -> ContextVar[str]:
 
 @dataclass(frozen=True)
 class AgentClient(Client[str, str]):
+    error_handler: ErrorHandler[str]
     reply_timeout: int = 300
     _conversation: ContextVar[str] = field(default_factory=conversation_var, init=False, repr=False)
     _turns: dict[str, Queue[Turn]] = field(default_factory=dict, init=False, repr=False)
@@ -52,7 +54,7 @@ class AgentClient(Client[str, str]):
         try:
             result = work(data)
         except Exception as error:
-            result = f"Brian could not finish: {error}"
+            result = self.error_handler.handle(error)
 
         turn = Turn(conversation=conversation, text=result, finished=True)
         self._turns[conversation].put(turn)
