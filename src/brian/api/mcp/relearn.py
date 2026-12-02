@@ -20,8 +20,8 @@ class RelearnEndpoint(Endpoint[int, str]):
     @property
     def description(self) -> str:
         return (
-            "Have Brian reconsider what it holds where what surrounds it has changed, up to limit pieces "
-            "of information. Brian asks you to reason again; answer each request with the answer tool."
+            "Have Brian reconsider up to limit pieces of information whose surroundings have changed. "
+            "Brian asks you to reason again; answer every request with the answer tool."
         )
 
     def handle(self, limit: int) -> str:

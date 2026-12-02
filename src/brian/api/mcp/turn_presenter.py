@@ -12,6 +12,7 @@ class TurnPresenter(Presenter[Turn, str]):
 
         return (
             f"Brian asks (conversation {item.conversation}). "
-            "Work it out yourself and reply with the answer tool, giving only the JSON object.\n\n"
+            "Answer it yourself with the answer tool: give this conversation id and only the JSON object "
+            "the request asks for.\n\n"
             f"{item.text}"
         )

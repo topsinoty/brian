@@ -22,10 +22,9 @@ class RecallEndpoint(Endpoint[str, str]):
     @property
     def description(self) -> str:
         return (
-            "Recall what Brian remembers about something. "
-            "Ask a question that names what it is about. "
+            "Recall what Brian holds about what the question names. "
             "Brian may ask you to match the question to what it knows; answer with the answer tool. "
-            "Returns relationships, information, and knowledge, marking what is outdated and what replaced it."
+            "Returns relationships, information, and knowledge, marking what is outdated and what is unsupported."
         )
 
     def handle(self, question: str) -> str:

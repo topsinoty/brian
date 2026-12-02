@@ -14,6 +14,6 @@ class Experience[Data](BaseModel):
     model_config = ConfigDict(frozen=True)
 
     id: str
-    data: Data = Field(description="what was encountered")
-    source: str = Field(description="where it came from")
-    encountered_at: str = Field(description="when it was encountered")
+    data: Data = Field(description="the data as it was encountered")
+    source: str = Field(description="the place or client the data came from")
+    encountered_at: str = Field(description="the time the data was encountered")

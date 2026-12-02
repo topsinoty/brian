@@ -19,8 +19,8 @@ class AnswerEndpoint(Endpoint[Reply, str]):
     @property
     def description(self) -> str:
         return (
-            "Answer a request Brian asked during remember or recall. "
-            "Give the conversation id Brian named and only the JSON object it asked for."
+            "Answer a request Brian asked during remember, recall, or relearn. "
+            "Give the conversation id Brian named and only the JSON object the request asks for."
         )
 
     def handle(self, reply: Reply) -> str:

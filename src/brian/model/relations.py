@@ -10,4 +10,4 @@ class Relations(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    relations: tuple[Relation, ...] = Field(description="the relationships stated; empty if none are")
+    relations: tuple[Relation, ...] = Field(description="the relationships the statement states; empty if none")

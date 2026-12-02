@@ -13,5 +13,5 @@ class Lookup(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    query: str = Field(description="the question")
+    query: str = Field(description="the question to match against the names")
     names: tuple[str, ...] = Field(description="names of the entities Brian knows")

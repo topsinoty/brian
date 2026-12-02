@@ -28,10 +28,11 @@ class JsonClient[Data, Answer](Client[Request[Data], Answer]):
         data = compact(self.data_codec.encode(request.data))
 
         prompt = (
-            f"{request.task}\n"
-            "Reply with only a JSON object matching the answer schema, with no code fences.\n"
+            f"{request.task}\n\n"
+            "Answer with exactly one JSON object that matches the answer schema. "
+            "No code fences, and no text before or after the object.\n"
             f"Answer schema: {answer_encoding}\n"
-            f"Data schema, which is packaging and not part of the data: {data_encoding}\n"
+            f"Data schema (it describes how the data is packaged and is not part of the data): {data_encoding}\n"
             f"Data: {data}"
         )
         reply = self.client.ask(prompt)

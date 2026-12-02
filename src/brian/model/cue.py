@@ -14,4 +14,4 @@ class Cue(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     name: str = Field(description="the name of a known entity the question is about")
-    words: tuple[str, ...] = Field(description="the words in the question that point to it")
+    words: tuple[str, ...] = Field(description="the words in the question that refer to it")

@@ -5,7 +5,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 PI = (
     "pi -p --no-tools --no-extensions --no-mcp --no-skills --no-prompt-templates --no-context-files --no-themes "
     "--no-session --offline --thinking off "
-    "--system-prompt 'You are part of a memory system. Answer every request with one JSON object only.'"
+    "--system-prompt 'You are the client of a memory system. Answer every request with exactly one JSON object "
+    "and nothing else.'"
 )
 
 

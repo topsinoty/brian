@@ -16,8 +16,8 @@ class Knowledge(DerivedRecord):
     knowledge it shows no longer hold. Those are kept, not removed.
     """
 
-    statement: str = Field(description="what Brian established, in one plain sentence")
+    statement: str = Field(description="a plain sentence that states what Brian established")
     basis: tuple[str, ...] = Field(description="ids of the information and knowledge it was derived from")
-    reasoning: str = Field(description="why it was established")
+    reasoning: str = Field(description="a sentence that says why it was established")
     reasoner: str
     supersedes: tuple[str, ...] = Field(description="ids of the information and knowledge it shows no longer hold")

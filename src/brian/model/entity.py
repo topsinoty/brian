@@ -15,7 +15,7 @@ class Entity(DerivedRecord):
     pronouns, and attributes. Brian adds cues over time.
     """
 
-    name: str = Field(description="what the entity is called")
+    name: str = Field(description="the name the entity is called by")
     basis: tuple[str, ...] = Field(description="ids of the information and knowledge that mention it")
     cues: tuple[str, ...] = Field(
         description="words other than its name that bring it to mind: aliases, pronouns, attributes"

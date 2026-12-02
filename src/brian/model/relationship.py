@@ -15,7 +15,7 @@ class Relationship(DerivedRecord):
     """
 
     subject: str = Field(description="id of the entity the relationship is from")
-    kind: str = Field(description="the relationship, in a few words")
+    kind: str = Field(description="a few words that name the link, without the target")
     target: str = Field(description="id of the entity the relationship is to")
-    holds: str = Field(description="when the relationship holds, or \"unspecified\"")
+    holds: str = Field(description="the time or condition under which the relationship holds, or \"unspecified\"")
     basis: tuple[str, ...] = Field(description="ids of the information and knowledge it was taken from")

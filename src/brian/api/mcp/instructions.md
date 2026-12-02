@@ -1,15 +1,23 @@
 # Brian
 
-Brian is the user's long-term memory across conversations and agents. It has four tools:
+Brian is a memory system that keeps what the user and their agents learn across conversations, together with what each thing rests on. It has four tools:
 
-- `recall(question)`: returns relationships, information, and knowledge, marking what is outdated and what replaced it.
+- `recall(question)`: returns relationships, information, and knowledge, marking what is outdated and what is unsupported.
 - `remember(statement)`: keeps one statement. Brian decides what it means and how it relates to what it knows, and asks you to do that work.
 - `answer(reply)`: answers a request Brian asked during `remember`, `recall`, or `relearn`.
-- `relearn(limit)`: has Brian reconsider what it holds where what surrounds it has changed. Call it when the user asks Brian to review its memory, or after correcting several facts.
+- `relearn(limit)`: has Brian reconsider information whose surroundings have changed. Call it when the user asks Brian to review its memory, or after correcting several facts.
+
+## Terms
+
+- **Information** is data interpreted within a context: what Brian was told, as Brian read it.
+- **Knowledge** is a statement Brian established from information and other knowledge, with a basis and a reason.
+- **A relationship** is a link of a given kind from one entity to another.
+- **Outdated** is the state of information or knowledge that later knowledge shows no longer holds.
+- **Unsupported** is the state of a relationship whose whole basis is outdated. It may still hold.
 
 ## When Brian asks
 
-Brian has no model of its own; you do its thinking. When a tool returns "Brian asks (conversation …)", work out the answer yourself from the request alone and call `answer` with that conversation id and only the JSON object it asked for. Keep answering until Brian returns its result ("Remembered." or a recollection). Do not abandon a conversation midway: what was asked is lost until it is answered.
+Brian has no model of its own; you do its thinking. When a tool returns "Brian asks (conversation …)", work out the answer yourself from the request alone and call `answer` with that conversation id and only the JSON object the request asks for. Keep answering until Brian returns its result ("Remembered.", a recollection, or how much it reconsidered). NEVER abandon a conversation midway: what was asked is lost until it is answered.
 
 ## When to recall
 
@@ -26,7 +34,7 @@ Recall a few times with different subjects rather than once with everything: the
 
 ## Reading a recollection
 
-- Trust what Brian returns over your assumptions, but verify anything that names a file, function, or flag before relying on it. Memory reflects what was true when it was kept.
+- Trust what Brian returns over your assumptions, but verify anything that names a file, function, or flag before relying on it. Memory reflects what held when it was kept.
 - Anything marked outdated has been replaced; follow the replacement.
 - Anything marked unsupported has lost what it rested on. It may still hold; check it before relying on it.
 - "Nothing recalled." means Brian does not know yet. It is not evidence that something is false.

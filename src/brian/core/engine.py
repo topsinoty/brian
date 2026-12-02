@@ -190,30 +190,47 @@ class Engine[Data](Brian[Data, str]):
     identifier: Client[Request[Lookup], Cues]
     premise_limit: int = 10
     interpretation_task: str = (
-        "Interpret the data within the context it is read in. "
-        "Do not add anything the data does not support."
+        "An interpretation is a reading of data that states what the data says, the context it is read in, "
+        "and what it leaves open.\n"
+        "Interpret the data.\n"
+        "- State only what the data supports.\n"
+        "- Record anything missing or ambiguous as a gap. NEVER fill a gap with a guess."
     )
     reasoning_task: str = (
-        "Derive knowledge from the premises: what follows from them, not what they already state. "
-        "Cite in basis the ids of the information and knowledge each conclusion rests on. "
-        "Cite in supersedes the ids of any given information or knowledge the conclusion shows no longer holds. "
-        "If a given knowledge statement still holds, conclude it again with exactly the same statement. "
-        "Only where something given was already wrong when it was produced, not where the world has since changed, "
-        "you may also conclude what that mistake teaches about the interpreter or reasoner that produced it, naming it. "
-        "Do not add anything the premises do not support."
+        "Knowledge is a statement established from information and other knowledge, with a basis and a reason.\n"
+        "Derive knowledge from the premises: conclude what follows from them, NEVER what a premise already states.\n"
+        "- basis MUST cite the ids of the given information and knowledge the conclusion rests on, and only those.\n"
+        "- supersedes MUST cite the ids of given information or knowledge the conclusion shows no longer hold. "
+        "Leave it empty otherwise.\n"
+        "- reasoning states in one sentence why the conclusion follows.\n"
+        "- If a given knowledge statement still holds, conclude it again with exactly the same statement.\n"
+        "- Only when something given was already wrong when it was produced, not when the world has since changed, "
+        "you may also conclude what that mistake teaches about the interpreter or reasoner named on it.\n"
+        "Conclude nothing the premises do not support. An empty list is a valid answer."
     )
     relating_task: str = (
-        "State the relationships between entities in the world that the statement expresses. "
-        "Keep negation and time in the relationship, so one that no longer holds says so. "
-        "Give each entity the cues that bring it to mind: aliases, pronouns, and attributes."
+        "A relationship is a link of a given kind from one entity to another. "
+        "An entity is a particular that information and knowledge are about.\n"
+        "State every relationship the statement expresses between entities.\n"
+        "- What an entity is or has, its kind or an attribute, is a relationship too: "
+        "\"Miso is a grey tabby\" relates Miso, kind \"is a\", to grey tabby.\n"
+        "- kind names the link in a few words and MUST NOT repeat the target.\n"
+        "- holds says when the relationship holds. One that no longer holds MUST say so.\n"
+        "- Keep negation: a relationship the statement denies MUST say it does not hold.\n"
+        "- Give each entity the cues that bring it to mind: aliases, pronouns, and attributes.\n"
+        "State only what the statement supports. Answer with an empty list only when it relates nothing."
     )
     matching_task: str = (
-        "Say which of the known entities the query is about, by meaning, "
-        "and which words of the query refer to each. Name only entities from the given names."
+        "A cue is a reference in a question to a known entity.\n"
+        "Find the cues in the query: name each known entity the query refers to by meaning, "
+        "and give the words of the query that refer to it.\n"
+        "Name only entities from the given names. An empty list is a valid answer."
     )
     identifying_task: str = (
-        "Say which of the given names, if any, is the same thing as the query, not merely related to it. "
-        "Name only an entity from the given names, and only if it is the same thing."
+        "Two names identify the same entity when they refer to one and the same particular, "
+        "not to related ones.\n"
+        "Name the one entity from the given names that is the same entity as the query.\n"
+        "If none is, answer with an empty list."
     )
     merging: Lock = field(default_factory=Lock, repr=False)
     _considered: dict[str, tuple[str, ...]] = field(default_factory=dict, init=False, repr=False)

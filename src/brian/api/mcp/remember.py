@@ -20,10 +20,9 @@ class RememberEndpoint(Endpoint[str, str]):
     @property
     def description(self) -> str:
         return (
-            "Remember one plain statement worth keeping across conversations, "
-            "such as a fact, a preference, a decision, or what was done. "
-            "Brian may ask you to interpret, relate, or reason about it; answer each request with the answer tool "
-            "until Brian says it is remembered."
+            "Keep one plain statement in Brian's memory: a fact, a preference, a decision, or what was done. "
+            "Brian may ask you to interpret, relate, or reason about it. "
+            "Answer every request with the answer tool until Brian replies \"Remembered.\""
         )
 
     def handle(self, statement: str) -> str:

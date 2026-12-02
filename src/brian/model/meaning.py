@@ -13,6 +13,6 @@ class Meaning(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    statement: str = Field(description="what the data says, in one plain sentence")
+    statement: str = Field(description="a plain sentence that states what the data says")
     context: str = Field(description="the situation the data is read in, not its format")
-    gaps: tuple[str, ...] = Field(description="what is missing or unclear; empty if nothing is")
+    gaps: tuple[str, ...] = Field(description="the parts of the meaning that are missing or ambiguous; empty if none are")

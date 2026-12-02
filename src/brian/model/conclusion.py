@@ -15,9 +15,9 @@ class Conclusion(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    statement: str = Field(description="what was worked out, in one plain sentence")
+    statement: str = Field(description="a plain sentence that states what is concluded")
     basis: tuple[str, ...] = Field(description="ids of the information and knowledge it is based on")
-    reasoning: str = Field(description="why it was concluded")
+    reasoning: str = Field(description="a sentence that says why the conclusion follows")
     supersedes: tuple[str, ...] = Field(
         description="ids of the given information and knowledge it shows no longer hold; empty if none"
     )

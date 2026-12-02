@@ -10,4 +10,4 @@ class Conclusions(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    conclusions: tuple[Conclusion, ...] = Field(description="everything worked out; empty if nothing is")
+    conclusions: tuple[Conclusion, ...] = Field(description="the conclusions that follow; empty if none do")
