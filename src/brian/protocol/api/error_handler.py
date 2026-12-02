@@ -2,6 +2,8 @@
 
 from typing import Protocol
 
+from brian.protocol.client import ClientError
+
 
 class ErrorHandler[Response](Protocol):
     """
@@ -11,11 +13,11 @@ class ErrorHandler[Response](Protocol):
     ``Response`` is the type the caller receives.
     """
 
-    def handle(self, error: Exception) -> Response:
+    def handle(self, error: ClientError) -> Response:
         """
         Decide what the caller receives for a failure.
 
-        :param error: Error the operation raised.
+        :param error: Error a client raised while the operation ran.
         :return: What the caller receives instead of a result.
         """
         ...

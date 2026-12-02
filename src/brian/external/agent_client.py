@@ -1,13 +1,16 @@
 from contextvars import ContextVar
 from dataclasses import dataclass, field
-from queue import Queue
+from queue import Empty, Queue
 from threading import Thread
 from typing import Callable
 from uuid import uuid4
 
 from brian.model.turn import Turn
 from brian.protocol.api.error_handler import ErrorHandler
-from brian.protocol.client import Client
+from brian.protocol.client import Client, ClientError
+
+
+type Work[Data] = Callable[[Data], str]
 
 
 def conversation_var() -> ContextVar[str]:
@@ -30,9 +33,13 @@ class AgentClient(Client[str, str]):
         conversation = self._conversation.get()
         turn = Turn(conversation=conversation, text=request, finished=False)
         self._turns[conversation].put(turn)
-        return self._replies[conversation].get(timeout=self.reply_timeout)
 
-    def start[Data](self, work: Callable[[Data], str], data: Data) -> Turn:
+        try:
+            return self._replies[conversation].get(timeout=self.reply_timeout)
+        except Empty as error:
+            raise ClientError(f"the agent did not answer within {self.reply_timeout} seconds") from error
+
+    def start[Data](self, work: Work[Data], data: Data) -> Turn:
         conversation = uuid4().hex[:8]
         self._turns[conversation] = Queue()
         self._replies[conversation] = Queue()
@@ -48,12 +55,12 @@ class AgentClient(Client[str, str]):
         self._replies[conversation].put(answer)
         return self._next(conversation)
 
-    def _run[Data](self, conversation: str, work: Callable[[Data], str], data: Data) -> None:
+    def _run[Data](self, conversation: str, work: Work[Data], data: Data) -> None:
         self._conversation.set(conversation)
 
         try:
             result = work(data)
-        except Exception as error:
+        except ClientError as error:
             result = self.error_handler.handle(error)
 
         turn = Turn(conversation=conversation, text=result, finished=True)

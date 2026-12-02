@@ -1,8 +1,10 @@
 import json
 from dataclasses import dataclass
 
+from pydantic import ValidationError
+
 from brian.model.request import Request
-from brian.protocol.client import Client
+from brian.protocol.client import Client, ClientError
 from brian.protocol.codec import Codec
 
 
@@ -34,4 +36,7 @@ class JsonClient[Data, Answer](Client[Request[Data], Answer]):
         )
         reply = self.client.ask(prompt)
 
-        return self.answer_codec.decode(json.loads(reply))
+        try:
+            return self.answer_codec.decode(json.loads(reply))
+        except (json.JSONDecodeError, ValidationError, KeyError) as error:
+            raise ClientError(f"{self.name} answered without what was asked: {error}") from error

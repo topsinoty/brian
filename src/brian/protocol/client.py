@@ -29,3 +29,7 @@ class Client[Request, Response](Protocol):
         :return: The client's response.
         """
         ...
+
+
+class ClientError(Exception):
+    """A client error is a failure of a client to answer a request."""

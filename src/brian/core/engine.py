@@ -22,7 +22,7 @@ from brian.model.relations import Relations
 from brian.model.relationship import Relationship
 from brian.model.request import Request
 from brian.protocol.brian import Brian
-from brian.protocol.client import Client
+from brian.protocol.client import Client, ClientError
 from brian.protocol.record import Derived
 from brian.protocol.reviewer import Reviewer
 from brian.protocol.store import Store
@@ -46,6 +46,132 @@ def cleaned(cues: tuple[str, ...]) -> tuple[str, ...]:
     normalized = tuple(" ".join(words_of(cue)) for cue in cues)
     kept = tuple(cue for cue in normalized if not is_blank(cue))
     return append((), kept)
+
+
+def brings_to_mind(entity: Entity, words: tuple[str, ...]) -> bool:
+    terms = (entity.name,) + entity.cues
+    distinctive: tuple[str, ...] = ()
+
+    for term in terms:
+        term_words = words_of(term)
+        present = [word for word in term_words if word in words]
+
+        if term_words and len(present) == len(term_words):
+            return True
+
+        distinctive = distinctive + tuple(word for word in term_words if len(word) > 2)
+
+    for word in words:
+        if get_close_matches(word, distinctive, n=1, cutoff=0.85):
+            return True
+
+    return False
+
+
+def connections_of(
+    entities: tuple[Entity, ...],
+    relationships: tuple[Relationship, ...],
+) -> tuple[str, ...]:
+    connections: tuple[str, ...] = ()
+
+    for entity in entities:
+        connections = append(connections, entity.basis)
+
+    for relationship in relationships:
+        connections = append(connections, relationship.basis)
+
+    return connections
+
+
+def derived_from(knowledge: Knowledge, connections: tuple[str, ...]) -> bool:
+    cited = knowledge.basis + knowledge.supersedes
+    shared = [i for i in cited if i in connections]
+    return bool(shared)
+
+
+def rests_only_on(relationship: Relationship, superseded: tuple[str, ...]) -> bool:
+    still_holding = [i for i in relationship.basis if i not in superseded]
+    return not still_holding
+
+
+def known_as(name: str, known: dict[str, Entity]) -> tuple[Entity, ...]:
+    forms = (canonical(name), " ".join(words_of(name)))
+    cued: list[Entity] = []
+
+    for entity in known.values():
+        matching = [form for form in forms if form in entity.cues]
+
+        if matching:
+            cued.append(entity)
+
+    return tuple(cued[:1])
+
+
+def candidates_for(name: str, known: dict[str, Entity]) -> tuple[Entity, ...]:
+    distinctive = [word for word in words_of(canonical(name)) if len(word) > 2]
+    candidates: list[Entity] = []
+
+    for entity in known.values():
+        terms = words_of(canonical(entity.name))
+
+        for cue in entity.cues:
+            terms = terms + words_of(canonical(cue))
+
+        shared = [word for word in distinctive if word in terms]
+
+        if shared:
+            candidates.append(entity)
+
+    return tuple(candidates)
+
+
+def accepts_relation(relation: Relation) -> bool:
+    names = (relation.subject, relation.kind, relation.target)
+    blanks = [name for name in names if is_blank(name)]
+    return not blanks
+
+
+def superseded_by(knowledge: tuple[Knowledge, ...]) -> tuple[str, ...]:
+    superseded: tuple[str, ...] = ()
+
+    for derived in knowledge:
+        superseded = append(superseded, derived.supersedes)
+
+    return superseded
+
+
+def given_ids(premises: Premises) -> tuple[str, ...]:
+    information = (premises.information,) + premises.related_information
+    information_ids = tuple(each.id for each in information)
+    knowledge_ids = tuple(each.id for each in premises.related_knowledge)
+    return information_ids + knowledge_ids
+
+
+def stated_in(premises: Premises) -> tuple[str, ...]:
+    information = (premises.information,) + premises.related_information
+    return tuple(each.interpretation.statement for each in information)
+
+
+def accepts_conclusion(
+    conclusion: Conclusion,
+    given: tuple[str, ...],
+    stated: tuple[str, ...],
+) -> bool:
+    if is_blank(conclusion.statement) or is_blank(conclusion.reasoning):
+        return False
+
+    if conclusion.statement in stated:
+        return False
+
+    if not conclusion.basis:
+        return False
+
+    if knowledge_id(conclusion.statement) in conclusion.basis:
+        return False
+
+    cited = conclusion.basis + conclusion.supersedes
+    unknown = [i for i in cited if i not in given]
+    return not unknown
 
 
 @dataclass(frozen=True)
@@ -110,7 +236,7 @@ class Engine[Data](Brian[Data, str]):
 
         relationships = self._touching(cued)
         entities = self._reach(cued, relationships)
-        connections = self._connections_of(entities, relationships)
+        connections = connections_of(entities, relationships)
         information = self._recall_information(connections)
         knowledge = self._recall_knowledge(connections)
         outdated = self._outdated(information, knowledge)
@@ -150,7 +276,7 @@ class Engine[Data](Brian[Data, str]):
     def _cued(self, query: str) -> tuple[Entity, ...]:
         words = words_of(query)
         known = self.entities.fetch().values()
-        return tuple(entity for entity in known if self._brings_to_mind(entity, words))
+        return tuple(entity for entity in known if brings_to_mind(entity, words))
 
     def _match(self, query: str) -> tuple[Entity, ...]:
         known = {entity.name: entity for entity in self.entities.fetch().values()}
@@ -196,7 +322,7 @@ class Engine[Data](Brian[Data, str]):
     def _recall_knowledge(self, connections: tuple[str, ...]) -> tuple[Knowledge, ...]:
         known = self.knowledge.fetch()
         connected = tuple(known[i] for i in connections if i in known)
-        derived = tuple(each for each in known.values() if self._derived_from(each, connections))
+        derived = tuple(each for each in known.values() if derived_from(each, connections))
         recalled = connected + tuple(each for each in derived if each not in connected)
         return recalled
 
@@ -209,7 +335,7 @@ class Engine[Data](Brian[Data, str]):
 
     def _unsupported(self, relationships: tuple[Relationship, ...]) -> tuple[str, ...]:
         superseded = self._superseded()
-        unsupported = [each.id for each in relationships if self._rests_only_on(each, superseded)]
+        unsupported = [each.id for each in relationships if rests_only_on(each, superseded)]
         return tuple(unsupported)
 
     def _superseded(self) -> tuple[str, ...]:
@@ -274,7 +400,7 @@ class Engine[Data](Brian[Data, str]):
         entities: list[Entity] = []
 
         for relation in relations:
-            if not self._accepts_relation(relation):
+            if not accepts_relation(relation):
                 continue
 
             subject = self._resolve(relation.subject)
@@ -316,7 +442,7 @@ class Engine[Data](Brian[Data, str]):
         if named in known:
             return known[named]
 
-        cued = self._known_as(name, known)
+        cued = known_as(name, known)
 
         if cued:
             return cued[0]
@@ -329,7 +455,7 @@ class Engine[Data](Brian[Data, str]):
         return Entity(id=named, name=name, basis=(), cues=())
 
     def _identify(self, name: str, known: dict[str, Entity]) -> tuple[Entity, ...]:
-        candidates = self._candidates(name, known)
+        candidates = candidates_for(name, known)
 
         if not candidates:
             return ()
@@ -372,7 +498,7 @@ class Engine[Data](Brian[Data, str]):
     def _reconsider(self, information: Information, entities: tuple[Entity, ...]) -> bool:
         try:
             self._consider(information, entities)
-        except Exception:
+        except ClientError:
             return False
 
         return True
@@ -400,7 +526,7 @@ class Engine[Data](Brian[Data, str]):
 
     def _think(self, premises: Premises) -> None:
         knowledge = self._reason(premises)
-        superseded = self._superseded_by(knowledge)
+        superseded = superseded_by(knowledge)
         dependents = self._dependents(superseded)
 
         if dependents:
@@ -468,12 +594,12 @@ class Engine[Data](Brian[Data, str]):
     def _reason(self, premises: Premises) -> tuple[Knowledge, ...]:
         request = Request(task=self.reasoning_task, data=premises)
         conclusions = self.reasoner.ask(request).conclusions
-        given = self._given(premises)
-        stated = self._stated(premises)
+        given = given_ids(premises)
+        stated = stated_in(premises)
         knowledge: list[Knowledge] = []
 
         for conclusion in conclusions:
-            if not self._accepts_conclusion(conclusion, given, stated):
+            if not accepts_conclusion(conclusion, given, stated):
                 continue
 
             derived = Knowledge(
@@ -503,120 +629,3 @@ class Engine[Data](Brian[Data, str]):
 
             store.save(record)
             return record
-
-    def _brings_to_mind(self, entity: Entity, words: tuple[str, ...]) -> bool:
-        terms = (entity.name,) + entity.cues
-        distinctive: tuple[str, ...] = ()
-
-        for term in terms:
-            term_words = words_of(term)
-            present = [word for word in term_words if word in words]
-
-            if term_words and len(present) == len(term_words):
-                return True
-
-            distinctive = distinctive + tuple(word for word in term_words if len(word) > 2)
-
-        for word in words:
-            if get_close_matches(word, distinctive, n=1, cutoff=0.85):
-                return True
-
-        return False
-
-    def _connections_of(
-        self,
-        entities: tuple[Entity, ...],
-        relationships: tuple[Relationship, ...],
-    ) -> tuple[str, ...]:
-        connections: tuple[str, ...] = ()
-
-        for entity in entities:
-            connections = append(connections, entity.basis)
-
-        for relationship in relationships:
-            connections = append(connections, relationship.basis)
-
-        return connections
-
-    def _derived_from(self, knowledge: Knowledge, connections: tuple[str, ...]) -> bool:
-        cited = knowledge.basis + knowledge.supersedes
-        shared = [i for i in cited if i in connections]
-        return bool(shared)
-
-    def _rests_only_on(self, relationship: Relationship, superseded: tuple[str, ...]) -> bool:
-        still_holding = [i for i in relationship.basis if i not in superseded]
-        return not still_holding
-
-    def _known_as(self, name: str, known: dict[str, Entity]) -> tuple[Entity, ...]:
-        forms = (canonical(name), " ".join(words_of(name)))
-        cued: list[Entity] = []
-
-        for entity in known.values():
-            matching = [form for form in forms if form in entity.cues]
-
-            if matching:
-                cued.append(entity)
-
-        return tuple(cued[:1])
-
-    def _candidates(self, name: str, known: dict[str, Entity]) -> tuple[Entity, ...]:
-        distinctive = [word for word in words_of(canonical(name)) if len(word) > 2]
-        candidates: list[Entity] = []
-
-        for entity in known.values():
-            terms = words_of(canonical(entity.name))
-
-            for cue in entity.cues:
-                terms = terms + words_of(canonical(cue))
-
-            shared = [word for word in distinctive if word in terms]
-
-            if shared:
-                candidates.append(entity)
-
-        return tuple(candidates)
-
-    def _accepts_relation(self, relation: Relation) -> bool:
-        names = (relation.subject, relation.kind, relation.target)
-        blanks = [name for name in names if is_blank(name)]
-        return not blanks
-
-    def _superseded_by(self, knowledge: tuple[Knowledge, ...]) -> tuple[str, ...]:
-        superseded: tuple[str, ...] = ()
-
-        for derived in knowledge:
-            superseded = append(superseded, derived.supersedes)
-
-        return superseded
-
-    def _given(self, premises: Premises) -> tuple[str, ...]:
-        information = (premises.information,) + premises.related_information
-        information_ids = tuple(each.id for each in information)
-        knowledge_ids = tuple(each.id for each in premises.related_knowledge)
-        return information_ids + knowledge_ids
-
-    def _stated(self, premises: Premises) -> tuple[str, ...]:
-        information = (premises.information,) + premises.related_information
-        return tuple(each.interpretation.statement for each in information)
-
-    def _accepts_conclusion(
-        self,
-        conclusion: Conclusion,
-        given: tuple[str, ...],
-        stated: tuple[str, ...],
-    ) -> bool:
-        if is_blank(conclusion.statement) or is_blank(conclusion.reasoning):
-            return False
-
-        if conclusion.statement in stated:
-            return False
-
-        if not conclusion.basis:
-            return False
-
-        if knowledge_id(conclusion.statement) in conclusion.basis:
-            return False
-
-        cited = conclusion.basis + conclusion.supersedes
-        unknown = [i for i in cited if i not in given]
-        return not unknown

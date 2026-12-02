@@ -4,6 +4,7 @@ from brian.api.console.session import ConsoleSession
 from brian.protocol.api.authenticator import Authenticator
 from brian.protocol.api.error_handler import ErrorHandler
 from brian.protocol.api.server import Server
+from brian.protocol.client import ClientError
 
 
 @dataclass(frozen=True)
@@ -34,5 +35,5 @@ class ConsoleServer(Server):
     def _handle(self, line: str) -> None:
         try:
             self.session.receive(line)
-        except Exception as error:
+        except ClientError as error:
             print(self.error_handler.handle(error))
