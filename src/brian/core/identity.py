@@ -22,8 +22,8 @@ def canonical(name: str) -> str:
     return " ".join(words)
 
 
-def information_id[Data](data: Data) -> str:
-    return identify("information", repr(data))
+def information_id(encountered: str) -> str:
+    return identify("information", encountered)
 
 
 def knowledge_id(statement: str) -> str:

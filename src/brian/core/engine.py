@@ -365,7 +365,8 @@ class Engine[Data](Brian[Data, str]):
         self._consider(information, entities)
 
     def _repeat(self, experience: Experience[Data]) -> bool:
-        repeated_id = information_id(experience.data)
+        encountered = repr(experience.data)
+        repeated_id = information_id(encountered)
         known = self.information.fetch()
 
         if repeated_id not in known:
@@ -381,8 +382,9 @@ class Engine[Data](Brian[Data, str]):
         return self.interpreter.ask(request)
 
     def _inform(self, meaning: Meaning, experience: Experience[Data]) -> Information:
+        encountered = repr(experience.data)
         information = Information(
-            id=information_id(experience.data),
+            id=information_id(encountered),
             basis=(experience.id,),
             interpretation=meaning,
             interpreter=self.interpreter.name,
