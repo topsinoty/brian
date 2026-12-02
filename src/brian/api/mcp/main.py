@@ -43,10 +43,10 @@ def auth_settings(settings: McpSettings, url: str) -> AuthSettings:
 
 
 def sleep(settings: McpSettings, engine: Engine[str]) -> None:
-    if not settings.sleep_command:
+    if not settings.sleeper_model:
         return
 
-    model = CommandClient(tuple(shlex.split(settings.sleep_command)))
+    model = CommandClient(tuple(shlex.split(settings.sleeper_model)))
     sleeper = with_model(engine, "sleep", model)
     thread = Thread(target=sleeper.sleep, args=(settings.sleep_interval, engine.premise_limit), daemon=True)
     thread.start()

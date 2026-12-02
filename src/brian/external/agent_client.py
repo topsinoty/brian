@@ -5,6 +5,7 @@ from threading import Thread
 from typing import Callable
 from uuid import uuid4
 
+from brian.model.prompt import Prompt
 from brian.model.turn import Turn
 from brian.protocol.api.error_handler import ErrorHandler
 from brian.protocol.client import Client, ClientError
@@ -18,7 +19,7 @@ def conversation_var() -> ContextVar[str]:
 
 
 @dataclass(frozen=True)
-class AgentClient(Client[str, str]):
+class AgentClient(Client[Prompt, str]):
     error_handler: ErrorHandler[str]
     reply_timeout: int = 300
     _conversation: ContextVar[str] = field(default_factory=conversation_var, init=False, repr=False)
@@ -29,9 +30,9 @@ class AgentClient(Client[str, str]):
     def name(self) -> str:
         return "agent"
 
-    def ask(self, request: str) -> str:
+    def ask(self, request: Prompt) -> str:
         conversation = self._conversation.get()
-        turn = Turn(conversation=conversation, text=request, finished=False)
+        turn = Turn(conversation=conversation, text=request.text, finished=False)
         self._turns[conversation].put(turn)
 
         try:

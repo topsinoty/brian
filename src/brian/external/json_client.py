@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from pydantic import ValidationError
 
+from brian.model.prompt import Prompt
 from brian.model.request import Request
 from brian.protocol.client import Client, ClientError
 from brian.protocol.codec import Codec
@@ -14,7 +15,7 @@ def compact(value: dict) -> str:
 
 @dataclass(frozen=True)
 class JsonClient[Data, Answer](Client[Request[Data], Answer]):
-    client: Client[str, str]
+    client: Client[Prompt, str]
     data_codec: Codec[Data]
     answer_codec: Codec[Answer]
 
@@ -35,7 +36,7 @@ class JsonClient[Data, Answer](Client[Request[Data], Answer]):
             f"Data schema (it describes how the data is packaged and is not part of the data): {data_encoding}\n"
             f"Data: {data}"
         )
-        reply = self.client.ask(prompt)
+        reply = self.client.ask(Prompt(text=prompt, answer_schema=self.answer_codec.encoding))
 
         try:
             return self.answer_codec.decode(json.loads(reply))

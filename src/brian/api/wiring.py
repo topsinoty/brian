@@ -11,6 +11,7 @@ from brian.model.knowledge import Knowledge
 from brian.model.lookup import Lookup
 from brian.model.meaning import Meaning
 from brian.model.premises import Premises
+from brian.model.prompt import Prompt
 from brian.model.relations import Relations
 from brian.model.relationship import Relationship
 from brian.external.codec.json.model import JsonModelCodec
@@ -22,23 +23,23 @@ from brian.model.request import Request
 from brian.protocol.client import Client
 
 
-def interpreting(model: Client[str, str]) -> Client[Request[str], Meaning]:
+def interpreting(model: Client[Prompt, str]) -> Client[Request[str], Meaning]:
     return JsonClient(model, JsonTextCodec(), JsonModelCodec(Meaning, "meaning"))
 
 
-def reasoning(model: Client[str, str]) -> Client[Request[Premises], Conclusions]:
+def reasoning(model: Client[Prompt, str]) -> Client[Request[Premises], Conclusions]:
     return JsonClient(model, JsonModelCodec(Premises, "premises"), JsonModelCodec(Conclusions, "conclusions"))
 
 
-def relating(model: Client[str, str]) -> Client[Request[str], Relations]:
+def relating(model: Client[Prompt, str]) -> Client[Request[str], Relations]:
     return JsonClient(model, JsonTextCodec(), JsonModelCodec(Relations, "relations"))
 
 
-def matching(model: Client[str, str]) -> Client[Request[Lookup], Cues]:
+def matching(model: Client[Prompt, str]) -> Client[Request[Lookup], Cues]:
     return JsonClient(model, JsonModelCodec(Lookup, "lookup"), JsonModelCodec(Cues, "cues"))
 
 
-def build_engine(path: Path, source: str, model: Client[str, str]) -> Engine[str]:
+def build_engine(path: Path, source: str, model: Client[Prompt, str]) -> Engine[str]:
     compact(path)
     experiences = FileStore(path, JsonModelCodec(Experience[str], "experience"))
     information = FileStore(path, JsonModelCodec(Information, "information"))
@@ -64,7 +65,7 @@ def build_engine(path: Path, source: str, model: Client[str, str]) -> Engine[str
     )
 
 
-def with_model(engine: Engine[str], source: str, model: Client[str, str]) -> Engine[str]:
+def with_model(engine: Engine[str], source: str, model: Client[Prompt, str]) -> Engine[str]:
     matcher = matching(model)
     return replace(
         engine,

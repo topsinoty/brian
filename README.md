@@ -56,7 +56,18 @@ The MCP server lets any MCP client (Claude, ChatGPT, Codex, Claude Code) use Bri
 
 ### Sleep
 
-While asleep, Brian relearns in the background with a local model. Set `BRIAN_SLEEP_COMMAND` to a command that reads a request on standard input and prints the answer, for example `ollama run qwen3:1.7b`. Leave it empty to keep Brian awake.
+While asleep, Brian relearns in the background with a sleeper model: a small local model run by a command. Set `BRIAN_SLEEPER_MODEL` to that command; leave it empty to keep Brian awake.
+
+The command reads the request on standard input and prints one JSON object. The schema the answer must match is in the `BRIAN_ANSWER_SCHEMA` environment variable; small models only answer reliably when held to it. For example, with [llama.cpp](https://github.com/ggml-org/llama.cpp) and a 1.5B model:
+
+```sh
+#!/bin/sh
+prompt=$(mktemp)
+trap 'rm -f "$prompt"' EXIT
+cat > "$prompt"
+llama-completion -m qwen2.5-1.5b-instruct-q4_k_m.gguf -cnv -st -f "$prompt" -j "$BRIAN_ANSWER_SCHEMA" \
+    --temp 0 -c 8192 --no-display-prompt 2>/dev/null | sed 's/ *\[end of text\]$//'
+```
 
 ## Console
 
